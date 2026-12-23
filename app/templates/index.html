@@ -1,0 +1,548 @@
+{% extends "base.html" %}
+{% block title %}Overview · Pathway AI{% endblock %}
+{% block page_heading %}Your next opportunity starts here{% endblock %}
+
+{% block content %}
+
+<style>
+.ov {
+    --o-ink: #14123a;
+    --o-ink2: #221f5c;
+    --o-violet: #6a4cff;
+    --o-pink: #ff5c8a;
+    --o-teal: #12c2a4;
+    --o-amber: #ffb02e;
+    --o-text: #25234d;
+    --o-muted: #6f6c96;
+    --o-track: #ebe8fb;
+}
+
+/* ---------- Hero ---------- */
+
+.ov .ov-hero {
+    --mx: 70%;
+    --my: 30%;
+    position: relative;
+    overflow: hidden;
+    border-radius: 28px;
+    padding: 56px 44px;
+    margin-bottom: 24px;
+    color: #fff;
+    background:
+        radial-gradient(circle at 12% 20%, rgba(106,76,255,.55), transparent 45%),
+        radial-gradient(circle at 92% 85%, rgba(255,92,138,.4), transparent 45%),
+        var(--o-ink);
+}
+
+/* Spotlight that follows the cursor */
+.ov .ov-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(420px circle at var(--mx) var(--my), rgba(255,255,255,.14), transparent 60%);
+    pointer-events: none;
+}
+
+.ov .ov-hero > * { position: relative; }
+
+.ov .ov-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    padding: 8px 16px;
+    border-radius: 30px;
+    background: rgba(255,255,255,.14);
+    border: 1px solid rgba(255,255,255,.25);
+    color: #e3dfff;
+    margin-bottom: 22px;
+}
+
+.ov .ov-hero h1 {
+    font-size: clamp(34px, 6vw, 62px);
+    line-height: 1.06;
+    font-weight: 800;
+    letter-spacing: -.025em;
+    margin: 0 0 18px;
+    color: #fff;
+}
+
+.ov .rotator {
+    display: inline-block;
+    min-width: 4ch;
+    color: #8de4df;
+    border-right: 3px solid #8de4df;
+    padding-right: 4px;
+    animation: caret 1s steps(1) infinite;
+}
+
+@keyframes caret { 50% { border-color: transparent; } }
+
+.ov .ov-hero p {
+    max-width: 560px;
+    font-size: 18px;
+    line-height: 1.65;
+    color: #cbc7f5;
+    margin: 0;
+}
+
+.ov .ov-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+
+.ov .ov-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 15px 28px;
+    border-radius: 14px;
+    font-weight: 700;
+    font-size: 16px;
+    text-decoration: none;
+    transition: transform .2s, box-shadow .2s, background .2s;
+}
+
+.ov .ov-btn.primary { background: linear-gradient(120deg, var(--o-violet), var(--o-pink)); color: #fff; }
+.ov .ov-btn.primary:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(255,92,138,.35); color: #fff; }
+
+.ov .ov-btn.ghost { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.3); color: #fff; }
+.ov .ov-btn.ghost:hover { background: rgba(255,255,255,.22); transform: translateY(-3px); color: #fff; }
+
+.ov .ov-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+/* Floating decorative chips in hero */
+.ov .float-chip {
+    position: absolute !important;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 700;
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.25);
+    backdrop-filter: blur(8px);
+    animation: bob 5s ease-in-out infinite;
+}
+.ov .float-chip.c1 { right: 6%; top: 14%; }
+.ov .float-chip.c2 { right: 14%; top: 48%; animation-delay: -1.6s; }
+.ov .float-chip.c3 { right: 5%; bottom: 12%; animation-delay: -3.2s; }
+
+@keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+
+@media (min-width: 992px) { .ov .float-chip { display: inline-flex; } }
+
+/* ---------- Metric cards ---------- */
+
+.ov .metric-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 40px;
+}
+
+.ov .tilt {
+    --rx: 0deg;
+    --ry: 0deg;
+    transform: perspective(800px) rotateX(var(--rx)) rotateY(var(--ry));
+    transition: transform .15s ease-out, box-shadow .2s;
+}
+
+.ov .o-card {
+    background: #fff;
+    border-radius: 22px;
+    padding: 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 8px 28px rgba(20,18,58,.07);
+}
+.ov .o-card:hover { box-shadow: 0 18px 40px rgba(20,18,58,.14); }
+
+.ov .o-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+    display: grid;
+    place-items: center;
+    font-size: 25px;
+    flex-shrink: 0;
+}
+.ov .ic-violet { background: #e6e1ff; color: #5b3df0; }
+.ov .ic-teal { background: #dcf8f1; color: #0b8f78; }
+.ov .ic-amber { background: #fff0cf; color: #b87500; }
+
+.ov .o-card b { display: block; font-size: 17px; color: var(--o-ink); }
+.ov .o-card span { font-size: 14px; color: var(--o-muted); }
+
+/* ---------- How it works (interactive tabs) ---------- */
+
+.ov .how-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.ov .how-kicker { font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--o-violet); }
+.ov .how-title { margin: 4px 0 0; font-size: clamp(24px, 3.5vw, 34px); font-weight: 800; letter-spacing: -.02em; color: var(--o-ink); }
+
+.ov .how-link { font-weight: 700; color: var(--o-violet); text-decoration: none; }
+.ov .how-link:hover { text-decoration: underline; color: var(--o-violet); }
+
+.ov .how {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: 18px;
+    background: #fff;
+    border-radius: 28px;
+    padding: 18px;
+    box-shadow: 0 10px 34px rgba(20,18,58,.08);
+}
+
+.ov .steps { display: flex; flex-direction: column; gap: 10px; }
+
+.ov .step-btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-align: left;
+    width: 100%;
+    padding: 16px 18px;
+    border: 2px solid transparent;
+    border-radius: 18px;
+    background: #f6f4ff;
+    color: var(--o-text);
+    font-family: inherit;
+    cursor: pointer;
+    transition: background .2s, border-color .2s, transform .2s;
+}
+.ov .step-btn:hover { background: #eeebff; transform: translateX(4px); }
+.ov .step-btn:focus-visible { outline: 3px solid var(--o-pink); outline-offset: 2px; }
+
+.ov .step-btn[aria-selected="true"] {
+    background: #fff;
+    border-color: var(--o-violet);
+    box-shadow: 0 8px 22px rgba(106,76,255,.18);
+}
+
+.ov .step-num {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    background: #e3deff;
+    color: var(--o-violet);
+    flex-shrink: 0;
+    transition: background .2s, color .2s;
+}
+.ov .step-btn[aria-selected="true"] .step-num { background: var(--o-violet); color: #fff; }
+
+.ov .step-btn strong { display: block; font-size: 16px; color: var(--o-ink); }
+.ov .step-btn small { color: var(--o-muted); font-size: 13px; }
+
+.ov .panel {
+    border-radius: 22px;
+    padding: 30px;
+    color: #fff;
+    background: linear-gradient(135deg, var(--o-ink2), var(--o-violet));
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 280px;
+}
+
+.ov .panel-body { animation: swap .35s ease; }
+@keyframes swap { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+.ov .panel-icon { font-size: 40px; margin-bottom: 12px; display: block; }
+.ov .panel h3 { margin: 0 0 10px; font-size: 24px; font-weight: 800; color: #fff; }
+.ov .panel p { margin: 0 0 18px; color: #e0ddff; line-height: 1.65; }
+
+.ov .chip {
+    display: inline-block;
+    margin: 0 8px 8px 0;
+    padding: 7px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    background: rgba(255,255,255,.16);
+    border: 1px solid rgba(255,255,255,.22);
+}
+
+.ov .dots { display: flex; gap: 8px; margin-top: 14px; }
+.ov .dot { width: 26px; height: 5px; border-radius: 10px; background: rgba(255,255,255,.28); transition: background .2s, width .2s; }
+.ov .dot.on { background: #fff; width: 40px; }
+
+/* ---------- Note ---------- */
+
+.ov .note {
+    margin-top: 26px;
+    padding: 16px 20px;
+    border-radius: 16px;
+    background: #e9f9f5;
+    color: #0b6b5a;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.ov .note i { font-size: 20px; }
+
+/* ---------- Scroll reveal (only when JS is running) ---------- */
+
+.ov.ov-js .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+.ov.ov-js .reveal.in { opacity: 1; transform: none; }
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 860px) {
+    .ov .ov-hero { padding: 38px 22px; border-radius: 22px; }
+    .ov .metric-row { grid-template-columns: 1fr; margin-bottom: 30px; }
+    .ov .how { grid-template-columns: 1fr; padding: 14px; }
+    .ov .panel { min-height: 0; padding: 24px 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ov .rotator, .ov .float-chip { animation: none; }
+    .ov .panel-body { animation: none; }
+    .ov.ov-js .reveal { opacity: 1; transform: none; transition: none; }
+    .ov .tilt { transition: none; }
+}
+</style>
+
+<div class="ov" id="ov">
+
+    <!-- Hero -->
+    <div class="ov-hero" id="ovHero">
+
+        <span class="float-chip c1">🎯 Readiness insights</span>
+        <span class="float-chip c2">🧭 Learning path</span>
+        <span class="float-chip c3">📈 Progress history</span>
+
+        <div class="ov-kicker"><i class="bi bi-stars"></i> YOUR PLACEMENT JOURNEY, MADE CLEARER</div>
+
+        <h1>Turn your potential<br>into <span class="rotator" id="rotator">placement readiness.</span></h1>
+
+        <p>Understand where you stand, discover the skills that need attention and follow a practical learning path built around your profile.</p>
+
+        <div class="ov-actions">
+            {% if session.role == 'coordinator' %}
+                <a class="ov-btn primary" href="{{ url_for('dashboard') }}">Open student overview <i class="bi bi-arrow-up-right"></i></a>
+            {% elif session.role == 'student' %}
+                <a class="ov-btn primary" href="{{ url_for('predict') }}">View my readiness <i class="bi bi-arrow-up-right"></i></a>
+                <a class="ov-btn ghost" href="{{ url_for('profile') }}">Update my details</a>
+            {% else %}
+                <a class="ov-btn primary" href="{{ url_for('register') }}">Get started <i class="bi bi-arrow-up-right"></i></a>
+                <a class="ov-btn ghost" href="{{ url_for('login') }}">I already have an account</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Metric cards -->
+    <div class="metric-row">
+        <div class="o-card tilt reveal">
+            <div class="o-icon ic-violet"><i class="bi bi-activity"></i></div>
+            <div><b>Readiness insights</b><span>Understand your current profile</span></div>
+        </div>
+        <div class="o-card tilt reveal">
+            <div class="o-icon ic-teal"><i class="bi bi-signpost-split"></i></div>
+            <div><b>Personal learning path</b><span>Actionable steps and resources</span></div>
+        </div>
+        <div class="o-card tilt reveal">
+            <div class="o-icon ic-amber"><i class="bi bi-bar-chart-line"></i></div>
+            <div><b>Progress history</b><span>Track previous assessments</span></div>
+        </div>
+    </div>
+
+    <!-- How it works -->
+    <div class="how-head reveal">
+        <div>
+            <div class="how-kicker">HOW IT WORKS</div>
+            <h2 class="how-title">A clearer route to your next role</h2>
+        </div>
+        <a class="how-link" href="{{ url_for('about') }}">Explore the model <i class="bi bi-arrow-right"></i></a>
+    </div>
+
+    <div class="how reveal">
+
+        <div class="steps" role="tablist" aria-label="How it works">
+            <button type="button" class="step-btn" role="tab" aria-selected="true" data-step="0">
+                <span class="step-num">1</span>
+                <span><strong>Build your profile</strong><small>Tell us about your background</small></span>
+            </button>
+            <button type="button" class="step-btn" role="tab" aria-selected="false" data-step="1">
+                <span class="step-num">2</span>
+                <span><strong>Understand your readiness</strong><small>See your estimate and focus areas</small></span>
+            </button>
+            <button type="button" class="step-btn" role="tab" aria-selected="false" data-step="2">
+                <span class="step-num">3</span>
+                <span><strong>Keep improving</strong><small>Learn, practise and reassess</small></span>
+            </button>
+        </div>
+
+        <div class="panel" role="tabpanel" aria-live="polite">
+            <div class="panel-body" id="panelBody"></div>
+            <div class="dots" id="dots"><span class="dot on"></span><span class="dot"></span><span class="dot"></span></div>
+        </div>
+
+    </div>
+
+    <div class="note reveal">
+        <i class="bi bi-shield-check"></i>
+        <span>Your readiness estimate is guidance to help you plan, not a guarantee of any placement outcome.</span>
+    </div>
+
+</div>
+
+<script>
+(function () {
+    var root = document.getElementById("ov");
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    /* Enable reveal animations only when JavaScript is running */
+    root.classList.add("ov-js");
+
+    /* ---- Cursor spotlight on the hero ---- */
+    var hero = document.getElementById("ovHero");
+    hero.addEventListener("pointermove", function (e) {
+        var r = hero.getBoundingClientRect();
+        hero.style.setProperty("--mx", (e.clientX - r.left) + "px");
+        hero.style.setProperty("--my", (e.clientY - r.top) + "px");
+    });
+
+    /* ---- Rotating word in the headline ---- */
+    var words = ["placement readiness.", "interview confidence.", "your next role."];
+    var rotator = document.getElementById("rotator");
+    var wi = 0, ci = words[0].length, deleting = false;
+
+    function type() {
+        var word = words[wi];
+        rotator.textContent = word.slice(0, ci);
+
+        var delay = deleting ? 35 : 70;
+
+        if (!deleting && ci === word.length) { deleting = true; delay = 1800; }
+        else if (deleting && ci === 0) { deleting = false; wi = (wi + 1) % words.length; delay = 350; }
+        else { ci += deleting ? -1 : 1; }
+
+        setTimeout(type, delay);
+    }
+    if (!reduce) { setTimeout(type, 2200); }
+
+    /* ---- 3D tilt on cards ---- */
+    if (!reduce) {
+        root.querySelectorAll(".tilt").forEach(function (card) {
+            card.addEventListener("pointermove", function (e) {
+                var r = card.getBoundingClientRect();
+                var x = (e.clientX - r.left) / r.width - 0.5;
+                var y = (e.clientY - r.top) / r.height - 0.5;
+                card.style.setProperty("--ry", (x * 10) + "deg");
+                card.style.setProperty("--rx", (-y * 10) + "deg");
+            });
+            card.addEventListener("pointerleave", function () {
+                card.style.setProperty("--rx", "0deg");
+                card.style.setProperty("--ry", "0deg");
+            });
+        });
+    }
+
+    /* ---- Scroll reveal ---- */
+    var items = root.querySelectorAll(".reveal");
+    if ("IntersectionObserver" in window) {
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) {
+                if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+            });
+        }, { threshold: 0.15 });
+        items.forEach(function (el) { io.observe(el); });
+    } else {
+        items.forEach(function (el) { el.classList.add("in"); });
+    }
+
+    /* ---- How-it-works tabs ---- */
+    var steps = [
+        {
+            icon: "bi-clipboard2-data",
+            title: "Build your profile",
+            text: "Add your academic performance, technical skills, aptitude and experience details.",
+            chips: ["Academics", "Technical skills", "Aptitude", "Experience"]
+        },
+        {
+            icon: "bi-cpu",
+            title: "Understand your readiness",
+            text: "Get a model-based placement-readiness estimate and see the factors that need attention.",
+            chips: ["Readiness estimate", "Focus areas", "Clear next steps"]
+        },
+        {
+            icon: "bi-mortarboard",
+            title: "Keep improving",
+            text: "Open recommended learning resources, practise consistently and reassess your progress.",
+            chips: ["Learning resources", "Regular practice", "Reassessment"]
+        }
+    ];
+
+    var buttons = root.querySelectorAll(".step-btn");
+    var body = document.getElementById("panelBody");
+    var dots = document.querySelectorAll("#dots .dot");
+
+    function show(i) {
+        var s = steps[i];
+
+        buttons.forEach(function (b, idx) { b.setAttribute("aria-selected", idx === i ? "true" : "false"); });
+        dots.forEach(function (d, idx) { d.classList.toggle("on", idx === i); });
+
+        body.innerHTML = "";
+
+        var icon = document.createElement("i");
+        icon.className = "bi " + s.icon + " panel-icon";
+
+        var h = document.createElement("h3");
+        h.textContent = s.title;
+
+        var p = document.createElement("p");
+        p.textContent = s.text;
+
+        var wrap = document.createElement("div");
+        s.chips.forEach(function (c) {
+            var span = document.createElement("span");
+            span.className = "chip";
+            span.textContent = c;
+            wrap.appendChild(span);
+        });
+
+        body.appendChild(icon);
+        body.appendChild(h);
+        body.appendChild(p);
+        body.appendChild(wrap);
+
+        /* Restart the swap animation */
+        body.style.animation = "none";
+        void body.offsetWidth;
+        body.style.animation = "";
+    }
+
+    buttons.forEach(function (b, i) {
+        b.addEventListener("click", function () { show(i); });
+
+        b.addEventListener("keydown", function (e) {
+            if (e.key === "ArrowDown" || e.key === "ArrowRight") {
+                e.preventDefault();
+                var n = (i + 1) % buttons.length; buttons[n].focus(); show(n);
+            } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+                e.preventDefault();
+                var m = (i - 1 + buttons.length) % buttons.length; buttons[m].focus(); show(m);
+            }
+        });
+    });
+
+    show(0);
+})();
+</script>
+
+{% endblock %}

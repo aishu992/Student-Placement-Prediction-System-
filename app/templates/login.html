@@ -1,0 +1,400 @@
+{% extends "base.html" %}
+{% block title %}Sign in · Pathway AI{% endblock %}
+{% block page_heading %}Welcome back{% endblock %}
+
+{% block content %}
+
+<style>
+.lg {
+    --g-ink: #14123a;
+    --g-ink2: #221f5c;
+    --g-violet: #6a4cff;
+    --g-pink: #ff5c8a;
+    --g-teal: #12c2a4;
+    --g-text: #25234d;
+    --g-muted: #6f6c96;
+    --g-track: #ebe8fb;
+    --g-red: #d6264f;
+}
+
+.lg .lg-shell {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    max-width: 980px;
+    margin: 10px auto 30px;
+    background: #fff;
+    border-radius: 30px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(20,18,58,.16);
+}
+
+/* ---------- Left brand panel ---------- */
+
+.lg .lg-brand {
+    --mx: 70%;
+    --my: 25%;
+    position: relative;
+    overflow: hidden;
+    padding: 46px 40px;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 30px;
+    background:
+        radial-gradient(circle at 12% 18%, rgba(106,76,255,.6), transparent 45%),
+        radial-gradient(circle at 92% 88%, rgba(255,92,138,.45), transparent 45%),
+        var(--g-ink);
+}
+
+.lg .lg-brand::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(340px circle at var(--mx) var(--my), rgba(255,255,255,.14), transparent 60%);
+    pointer-events: none;
+}
+
+.lg .lg-brand > * { position: relative; }
+
+.lg .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 800;
+    font-size: 18px;
+    color: #fff;
+}
+
+.lg .logo i {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--g-violet), var(--g-pink));
+    display: grid;
+    place-items: center;
+    font-style: normal;
+}
+
+.lg .brand-copy h2 {
+    margin: 0 0 12px;
+    font-size: clamp(26px, 3.4vw, 36px);
+    font-weight: 800;
+    letter-spacing: -.02em;
+    line-height: 1.12;
+    color: #fff;
+}
+
+.lg .brand-copy p { margin: 0; color: #cbc7f5; line-height: 1.65; font-size: 16px; }
+
+.lg .perks { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+
+.lg .perks li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 16px;
+    background: rgba(255,255,255,.1);
+    border: 1px solid rgba(255,255,255,.18);
+    font-weight: 600;
+    font-size: 15px;
+    animation: bob 5s ease-in-out infinite;
+}
+.lg .perks li:nth-child(2) { animation-delay: -1.6s; }
+.lg .perks li:nth-child(3) { animation-delay: -3.2s; }
+
+@keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+/* ---------- Right form panel ---------- */
+
+.lg .lg-form { padding: 46px 42px; }
+
+.lg .page-kicker {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    padding: 7px 14px;
+    border-radius: 30px;
+    background: #ece8ff;
+    color: #4a34c9;
+    margin-bottom: 16px;
+}
+
+.lg .page-title {
+    margin: 0 0 8px;
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: -.02em;
+    color: var(--g-ink);
+}
+
+.lg .page-subtitle { margin: 0 0 26px; color: var(--g-muted); line-height: 1.6; }
+
+.lg .field { margin-bottom: 18px; }
+
+.lg .field label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--g-text);
+}
+
+.lg .input-wrap { position: relative; }
+
+.lg .input-wrap > i.lead {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 18px;
+    color: #9b97c4;
+    pointer-events: none;
+    transition: color .2s;
+}
+
+.lg .input-wrap input {
+    width: 100%;
+    height: 54px;
+    padding: 0 50px 0 48px;
+    border: 2px solid var(--g-track);
+    border-radius: 16px;
+    background: #faf9ff;
+    font-family: inherit;
+    font-size: 16px;
+    color: var(--g-ink);
+    transition: border-color .2s, background .2s, box-shadow .2s;
+}
+
+.lg .input-wrap input:hover { border-color: #d3cdf5; }
+
+.lg .input-wrap input:focus {
+    outline: none;
+    border-color: var(--g-violet);
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(106,76,255,.15);
+}
+
+.lg .input-wrap:focus-within > i.lead { color: var(--g-violet); }
+
+.lg .toggle-pw {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 38px;
+    height: 38px;
+    border: none;
+    border-radius: 11px;
+    background: transparent;
+    color: var(--g-muted);
+    font-size: 19px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: background .2s, color .2s;
+}
+.lg .toggle-pw:hover { background: #ece8ff; color: var(--g-violet); }
+.lg .toggle-pw:focus-visible { outline: 3px solid var(--g-pink); outline-offset: 1px; }
+
+.lg .caps-warn {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: #fff0cf;
+    color: #946200;
+    font-size: 13px;
+    font-weight: 600;
+}
+.lg .caps-warn.show { display: flex; }
+
+.lg .submit {
+    width: 100%;
+    height: 56px;
+    border: none;
+    border-radius: 16px;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 700;
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: linear-gradient(120deg, var(--g-violet), var(--g-pink));
+    transition: transform .2s, box-shadow .2s, opacity .2s;
+}
+.lg .submit:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(255,92,138,.35); }
+.lg .submit:focus-visible { outline: 3px solid var(--g-ink); outline-offset: 3px; }
+.lg .submit:disabled { opacity: .75; cursor: wait; }
+
+.lg .spinner {
+    display: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 3px solid rgba(255,255,255,.4);
+    border-top-color: #fff;
+    animation: spin .8s linear infinite;
+}
+.lg .submit.loading .spinner { display: inline-block; }
+.lg .submit.loading .arrow { display: none; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.lg .switch {
+    margin: 22px 0 0;
+    padding-top: 20px;
+    border-top: 1px dashed #dcd8f3;
+    text-align: center;
+    color: var(--g-muted);
+    font-size: 15px;
+}
+
+.lg .switch a { font-weight: 700; color: var(--g-violet); text-decoration: none; }
+.lg .switch a:hover { text-decoration: underline; }
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 860px) {
+    .lg .lg-shell { grid-template-columns: 1fr; border-radius: 24px; }
+    .lg .lg-brand { padding: 30px 24px; }
+    .lg .perks { display: none; }
+    .lg .lg-form { padding: 32px 22px; }
+    .lg .page-title { font-size: 30px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lg .perks li, .lg .spinner { animation: none; }
+    .lg .submit, .lg .input-wrap input { transition: none; }
+}
+</style>
+
+<div class="lg">
+    <div class="lg-shell">
+
+        <!-- Brand panel -->
+        <div class="lg-brand" id="lgBrand">
+            <div class="logo"><i>P</i> Pathway AI</div>
+
+            <div class="brand-copy">
+                <h2>Pick up where you left off.</h2>
+                <p>Your readiness estimate, focus areas and learning plan are waiting for you.</p>
+            </div>
+
+            <ul class="perks">
+                <li><i class="bi bi-activity"></i> See your readiness insights</li>
+                <li><i class="bi bi-signpost-split"></i> Follow your learning path</li>
+                <li><i class="bi bi-bar-chart-line"></i> Track your progress over time</li>
+            </ul>
+        </div>
+
+        <!-- Form panel -->
+        <div class="lg-form">
+            <div class="page-kicker">YOUR JOURNEY CONTINUES</div>
+            <h1 class="page-title">Sign in</h1>
+            <p class="page-subtitle">Access your placement readiness and learning plan.</p>
+
+            <form method="post" id="loginForm">
+
+                <div class="field">
+                    <label for="email">Email address</label>
+                    <div class="input-wrap">
+                        <i class="bi bi-envelope lead"></i>
+                        <input type="email" id="email" name="email" required
+                               autocomplete="email" placeholder="you@example.com" autofocus>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="password">Password</label>
+                    <div class="input-wrap">
+                        <i class="bi bi-lock lead"></i>
+                        <input type="password" id="password" name="password" required
+                               autocomplete="current-password" placeholder="Enter your password">
+                        <button type="button" class="toggle-pw" id="togglePw"
+                                aria-label="Show password" aria-pressed="false">
+                            <i class="bi bi-eye" id="togglePwIcon"></i>
+                        </button>
+                    </div>
+                    <div class="caps-warn" id="capsWarn" role="status">
+                        <i class="bi bi-exclamation-triangle"></i> Caps Lock is on
+                    </div>
+                </div>
+
+                <button type="submit" class="submit" id="submitBtn">
+                    <span class="spinner" aria-hidden="true"></span>
+                    <span id="submitText">Sign in</span>
+                    <i class="bi bi-arrow-right arrow"></i>
+                </button>
+
+            </form>
+
+            <p class="switch">New here? <a href="{{ url_for('register') }}">Create an account</a></p>
+        </div>
+
+    </div>
+</div>
+
+<script>
+(function () {
+    var brand = document.getElementById("lgBrand");
+    var form = document.getElementById("loginForm");
+    var pw = document.getElementById("password");
+    var toggle = document.getElementById("togglePw");
+    var icon = document.getElementById("togglePwIcon");
+    var caps = document.getElementById("capsWarn");
+    var btn = document.getElementById("submitBtn");
+    var btnText = document.getElementById("submitText");
+
+    /* Soft spotlight that follows the cursor on the brand panel */
+    brand.addEventListener("pointermove", function (e) {
+        var r = brand.getBoundingClientRect();
+        brand.style.setProperty("--mx", (e.clientX - r.left) + "px");
+        brand.style.setProperty("--my", (e.clientY - r.top) + "px");
+    });
+
+    /* Show / hide password */
+    toggle.addEventListener("click", function () {
+        var show = pw.type === "password";
+        pw.type = show ? "text" : "password";
+        icon.className = show ? "bi bi-eye-slash" : "bi bi-eye";
+        toggle.setAttribute("aria-pressed", show ? "true" : "false");
+        toggle.setAttribute("aria-label", show ? "Hide password" : "Show password");
+        pw.focus();
+    });
+
+    /* Caps Lock warning */
+    function checkCaps(e) {
+        if (typeof e.getModifierState !== "function") { return; }
+        caps.classList.toggle("show", e.getModifierState("CapsLock"));
+    }
+    pw.addEventListener("keydown", checkCaps);
+    pw.addEventListener("keyup", checkCaps);
+    pw.addEventListener("blur", function () { caps.classList.remove("show"); });
+
+    /* Loading state on submit (stops double clicks) */
+    form.addEventListener("submit", function () {
+        btn.disabled = true;
+        btn.classList.add("loading");
+        btnText.textContent = "Signing in...";
+    });
+
+    /* Reset the button if the user comes back with the browser's Back button */
+    window.addEventListener("pageshow", function (e) {
+        if (e.persisted) {
+            btn.disabled = false;
+            btn.classList.remove("loading");
+            btnText.textContent = "Sign in";
+        }
+    });
+})();
+</script>
+
+{% endblock %}

@@ -1,0 +1,709 @@
+{% extends "base.html" %}
+
+{% block title %}About the Model | Student Placement Prediction System{% endblock %}
+
+{% block page_heading %}Understand the intelligence behind your result{% endblock %}
+
+{% block content %}
+
+{% set prec = info.get('precision', 0.762) %}
+{% set rec = info.get('recall', 0.815) %}
+
+<style>
+.ab {
+    --a-ink: #14123a;
+    --a-ink2: #221f5c;
+    --a-violet: #6a4cff;
+    --a-pink: #ff5c8a;
+    --a-teal: #12c2a4;
+    --a-amber: #ffb02e;
+    --a-blue: #3d8bff;
+    --a-text: #25234d;
+    --a-muted: #6f6c96;
+    --a-track: #ebe8fb;
+}
+
+/* ---------- Hero ---------- */
+
+.ab .ab-hero {
+    --mx: 75%;
+    --my: 30%;
+    position: relative;
+    overflow: hidden;
+    border-radius: 28px;
+    padding: 42px 38px;
+    margin-bottom: 22px;
+    color: #fff;
+    background:
+        radial-gradient(circle at 12% 20%, rgba(106,76,255,.55), transparent 45%),
+        radial-gradient(circle at 92% 85%, rgba(255,92,138,.4), transparent 45%),
+        var(--a-ink);
+}
+
+.ab .ab-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(380px circle at var(--mx) var(--my), rgba(255,255,255,.13), transparent 60%);
+    pointer-events: none;
+}
+
+.ab .ab-hero > * { position: relative; }
+
+.ab .page-kicker {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    padding: 7px 15px;
+    border-radius: 30px;
+    background: rgba(255,255,255,.14);
+    border: 1px solid rgba(255,255,255,.25);
+    color: #e3dfff;
+    margin-bottom: 16px;
+}
+
+.ab .page-title {
+    margin: 0 0 10px;
+    font-size: clamp(28px, 5vw, 46px);
+    font-weight: 800;
+    letter-spacing: -.02em;
+    line-height: 1.1;
+    color: #fff;
+}
+
+.ab .page-subtitle { margin: 0; max-width: 620px; color: #cbc7f5; font-size: 17px; line-height: 1.65; }
+
+/* ---------- Cards ---------- */
+
+.ab .card-x {
+    background: #fff;
+    border-radius: 24px;
+    padding: 28px;
+    margin-bottom: 24px;
+    box-shadow: 0 10px 34px rgba(20,18,58,.08);
+}
+
+.ab .card-head { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; flex-wrap: wrap; }
+
+.ab .ico {
+    width: 50px;
+    height: 50px;
+    border-radius: 15px;
+    background: #e6e1ff;
+    color: #5b3df0;
+    display: grid;
+    place-items: center;
+    font-size: 24px;
+    flex-shrink: 0;
+}
+
+.ab .card-head .grow { flex: 1; min-width: 200px; }
+.ab .card-head b { display: block; font-size: 20px; color: var(--a-ink); }
+.ab .card-head span.sub { font-size: 14px; color: var(--a-muted); }
+
+.ab .mini-kicker { font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--a-violet); display: block; margin-bottom: 3px; }
+
+.ab .deployed-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 800;
+    background: #d8f7ee;
+    color: #0b7d68;
+}
+.ab .deployed-pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+/* ---------- Metric cards ---------- */
+
+.ab .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+
+.ab .metric {
+    --c: var(--a-violet);
+    position: relative;
+    padding: 20px;
+    border-radius: 20px;
+    background: #faf9ff;
+    border: 2px solid var(--a-track);
+    transition: transform .2s, border-color .2s, box-shadow .2s;
+}
+.ab .metric:nth-child(2) { --c: var(--a-blue); }
+.ab .metric:nth-child(3) { --c: var(--a-pink); }
+.ab .metric:nth-child(4) { --c: var(--a-teal); }
+.ab .metric:hover { transform: translateY(-4px); border-color: var(--c); box-shadow: 0 14px 30px rgba(20,18,58,.1); }
+
+.ab .metric strong { display: block; font-size: 36px; font-weight: 800; line-height: 1.05; color: var(--c); }
+.ab .metric strong small { font-size: 20px; opacity: .75; }
+.ab .metric span.lbl { display: block; margin-top: 6px; font-size: 14px; font-weight: 700; color: var(--a-ink); }
+.ab .metric span.desc { display: block; margin-top: 2px; font-size: 12px; color: var(--a-muted); line-height: 1.4; }
+
+.ab .metric .m-track { height: 7px; background: var(--a-track); border-radius: 20px; overflow: hidden; margin-top: 12px; }
+.ab .metric .m-fill { height: 100%; width: 0; border-radius: 20px; background: var(--c); transition: width 1.4s cubic-bezier(.2,.8,.2,1); }
+
+/* Extra metrics */
+
+.ab .extra { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+
+.ab .extra .item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 18px;
+    border-radius: 18px;
+    background: #eef4ff;
+    color: #2f4a8a;
+}
+.ab .extra .item i { font-size: 24px; }
+.ab .extra .item small { display: block; font-size: 13px; }
+.ab .extra .item b { font-size: 20px; color: var(--a-ink); }
+
+/* ---------- Chart ---------- */
+
+.ab .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+
+.ab .chip-btn {
+    border: 2px solid var(--a-track);
+    background: #fff;
+    color: var(--a-muted);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 9px 18px;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: background .2s, color .2s, border-color .2s;
+}
+.ab .chip-btn:hover { border-color: var(--a-violet); color: var(--a-ink); }
+.ab .chip-btn:focus-visible { outline: 3px solid var(--a-pink); outline-offset: 2px; }
+.ab .chip-btn[aria-pressed="true"] { background: var(--a-ink); border-color: var(--a-ink); color: #fff; }
+
+.ab .chart { display: grid; gap: 12px; margin-bottom: 8px; }
+
+.ab .bar-row { display: grid; grid-template-columns: minmax(110px, 190px) 1fr 62px; align-items: center; gap: 14px; }
+
+.ab .bar-name { font-weight: 700; color: var(--a-ink); font-size: 15px; line-height: 1.3; }
+.ab .bar-name em {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 2px 9px;
+    border-radius: 20px;
+    font-style: normal;
+    font-size: 11px;
+    font-weight: 800;
+    background: #d8f7ee;
+    color: #0b7d68;
+}
+
+.ab .bar-track { height: 16px; background: var(--a-track); border-radius: 20px; overflow: hidden; }
+.ab .bar-fill {
+    height: 100%;
+    width: 0;
+    border-radius: 20px;
+    background: linear-gradient(90deg, #b9adff, var(--a-violet));
+    transition: width .9s cubic-bezier(.2,.8,.2,1);
+}
+.ab .bar-row.top .bar-fill { background: linear-gradient(90deg, var(--a-violet), var(--a-pink)); }
+.ab .bar-row.deployed .bar-name { color: var(--a-violet); }
+
+.ab .bar-val { font-weight: 800; color: var(--a-ink); text-align: right; font-size: 15px; }
+
+.ab .chart-note { margin: 10px 0 0; font-size: 13px; color: var(--a-muted); }
+
+/* ---------- Table ---------- */
+
+.ab .table-wrap { overflow-x: auto; margin-top: 8px; }
+
+.ab table { width: 100%; border-collapse: separate; border-spacing: 0 8px; margin: 0; }
+
+.ab thead th { border: none; background: transparent; padding: 6px 14px; white-space: nowrap; }
+
+.ab .sort-btn {
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--a-muted);
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+.ab .sort-btn:hover { color: var(--a-ink); background: #f1eeff; }
+.ab .sort-btn:focus-visible { outline: 3px solid var(--a-pink); outline-offset: 1px; }
+.ab .sort-btn .arrow { opacity: .35; font-size: 11px; }
+.ab .sort-btn.active { color: var(--a-violet); }
+.ab .sort-btn.active .arrow { opacity: 1; }
+
+.ab tbody td { background: #faf9ff; border: none; padding: 15px 14px; white-space: nowrap; color: var(--a-text); }
+.ab tbody td:first-child { border-radius: 14px 0 0 14px; font-weight: 700; color: var(--a-ink); }
+.ab tbody td:last-child { border-radius: 0 14px 14px 0; }
+.ab tbody tr:hover td { background: #f1eeff; }
+.ab tbody tr.deployed td { background: #f1fdf9; }
+.ab tbody tr.deployed td:first-child { box-shadow: inset 4px 0 0 var(--a-teal); }
+
+.ab td.best { color: #0b7d68; font-weight: 800; }
+.ab td.best::after { content: " ★"; font-size: 12px; }
+
+.ab .row-badge {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 2px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+    background: #d8f7ee;
+    color: #0b7d68;
+}
+
+.ab .empty-note { text-align: center; padding: 26px; color: var(--a-muted); background: #faf9ff; border-radius: 16px; }
+
+/* ---------- Factors ---------- */
+
+.ab .factors { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+
+.ab .factor {
+    --c: var(--a-violet);
+    position: relative;
+    padding: 22px 18px 20px;
+    border-radius: 20px;
+    background: #faf9ff;
+    border: 2px solid var(--a-track);
+    text-align: center;
+    transition: transform .2s, border-color .2s, box-shadow .2s;
+}
+.ab .factor:nth-child(2) { --c: var(--a-blue); }
+.ab .factor:nth-child(3) { --c: var(--a-pink); }
+.ab .factor:nth-child(4) { --c: var(--a-amber); }
+.ab .factor:nth-child(5) { --c: var(--a-teal); }
+.ab .factor:hover { transform: translateY(-5px); border-color: var(--c); box-shadow: 0 14px 30px rgba(20,18,58,.1); }
+
+.ab .rank {
+    width: 46px;
+    height: 46px;
+    margin: 0 auto 12px;
+    border-radius: 15px;
+    display: grid;
+    place-items: center;
+    font-size: 21px;
+    font-weight: 800;
+    color: #fff;
+    background: var(--c);
+}
+
+.ab .factor b { display: block; font-size: 16px; line-height: 1.3; color: var(--a-ink); }
+.ab .factor span { display: block; margin-top: 4px; font-size: 12px; color: var(--a-muted); }
+.ab .factor.first::before {
+    content: "Most influential";
+    position: absolute;
+    top: -11px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 3px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+    background: var(--a-ink);
+    color: #fff;
+    white-space: nowrap;
+}
+
+.ab .factors-note {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-top: 22px;
+    padding: 16px 20px;
+    border-radius: 16px;
+    background: #eef4ff;
+    color: #2f4a8a;
+    font-size: 14px;
+    line-height: 1.6;
+}
+.ab .factors-note i { font-size: 20px; margin-top: 1px; }
+
+/* Scroll reveal (only when JS is running) */
+.ab.ab-js .reveal { opacity: 0; transform: translateY(22px); transition: opacity .6s ease, transform .6s ease; }
+.ab.ab-js .reveal.in { opacity: 1; transform: none; }
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 960px) {
+    .ab .metrics { grid-template-columns: repeat(2, 1fr); }
+    .ab .factors { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (max-width: 640px) {
+    .ab .ab-hero { padding: 30px 20px; border-radius: 22px; }
+    .ab .card-x { padding: 22px 16px; border-radius: 20px; }
+    .ab .extra { grid-template-columns: 1fr; }
+    .ab .factors { grid-template-columns: repeat(2, 1fr); }
+    .ab .bar-row { grid-template-columns: 1fr 56px; }
+    .ab .bar-name { grid-column: 1 / -1; }
+    .ab .bar-track { grid-column: 1; }
+}
+
+@media (max-width: 380px) {
+    .ab .metrics, .ab .factors { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ab .m-fill, .ab .bar-fill, .ab .metric, .ab .factor { transition: none; }
+    .ab.ab-js .reveal { opacity: 1; transform: none; transition: none; }
+}
+</style>
+
+<div class="ab" id="ab">
+
+    <!-- Hero -->
+    <div class="ab-hero" id="abHero">
+        <div class="page-kicker">MODEL TRANSPARENCY</div>
+        <h1 class="page-title">About the model</h1>
+        <p class="page-subtitle">A clear view of the algorithm, evaluation results and factors used by the placement-readiness estimator.</p>
+    </div>
+
+    <!-- Current model -->
+    <div class="card-x reveal">
+
+        <div class="card-head">
+            <div class="ico"><i class="bi bi-cpu"></i></div>
+            <div class="grow">
+                <span class="mini-kicker">CURRENT DEPLOYED MODEL</span>
+                <b id="abModelName">{{ info.model }}</b>
+                <span class="sub">Selected using cross-validation F1-score.</span>
+            </div>
+            <span class="deployed-pill">Evaluation snapshot</span>
+        </div>
+
+        <div class="metrics">
+
+            <div class="metric">
+                <strong><span class="count" data-target="{{ (info.accuracy*100)|round(1) }}">0</span><small>%</small></strong>
+                <span class="lbl">Test accuracy</span>
+                <span class="desc">Share of all predictions that were correct</span>
+                <div class="m-track"><div class="m-fill" data-width="{{ (info.accuracy*100)|round(1) }}"></div></div>
+            </div>
+
+            <div class="metric">
+                <strong><span class="count" data-target="{{ (prec*100)|round(1) }}">0</span><small>%</small></strong>
+                <span class="lbl">Precision</span>
+                <span class="desc">When it predicts placed, how often it is right</span>
+                <div class="m-track"><div class="m-fill" data-width="{{ (prec*100)|round(1) }}"></div></div>
+            </div>
+
+            <div class="metric">
+                <strong><span class="count" data-target="{{ (rec*100)|round(1) }}">0</span><small>%</small></strong>
+                <span class="lbl">Recall · placed class</span>
+                <span class="desc">Placed students the model correctly finds</span>
+                <div class="m-track"><div class="m-fill" data-width="{{ (rec*100)|round(1) }}"></div></div>
+            </div>
+
+            <div class="metric">
+                <strong><span class="count" data-target="{{ (info.f1*100)|round(1) }}">0</span><small>%</small></strong>
+                <span class="lbl">F1-score</span>
+                <span class="desc">Balance between precision and recall</span>
+                <div class="m-track"><div class="m-fill" data-width="{{ (info.f1*100)|round(1) }}"></div></div>
+            </div>
+
+        </div>
+
+        <div class="extra">
+            <div class="item">
+                <i class="bi bi-graph-up-arrow"></i>
+                <div><small>ROC-AUC</small><b>{{ info.roc_auc }}</b></div>
+            </div>
+            <div class="item">
+                <i class="bi bi-shield-exclamation"></i>
+                <div><small>Recall (not placed)</small><b>{{ info.recall_not_placed }}</b></div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Model comparison -->
+    <div class="card-x reveal">
+
+        <div class="card-head">
+            <div class="ico"><i class="bi bi-bar-chart-line"></i></div>
+            <div class="grow">
+                <b>Model comparison</b>
+                <span class="sub">Results from the saved holdout evaluation report. Accuracy alone is not enough; F1 and recall also matter.</span>
+            </div>
+        </div>
+
+        <div class="chips" role="group" aria-label="Choose a metric to compare">
+            <button type="button" class="chip-btn" data-metric="acc" aria-pressed="false">Accuracy</button>
+            <button type="button" class="chip-btn" data-metric="prec" aria-pressed="false">Precision</button>
+            <button type="button" class="chip-btn" data-metric="rec" aria-pressed="false">Recall</button>
+            <button type="button" class="chip-btn" data-metric="f1" aria-pressed="true">F1</button>
+            <button type="button" class="chip-btn" data-metric="auc" aria-pressed="false">ROC-AUC</button>
+        </div>
+
+        <div class="chart" id="abChart" aria-live="polite"></div>
+        <p class="chart-note" id="abChartNote"></p>
+
+        <div class="table-wrap">
+            <table id="abTable">
+                <thead>
+                    <tr>
+                        <th><button type="button" class="sort-btn" data-col="model">Algorithm <span class="arrow">▲▼</span></button></th>
+                        <th><button type="button" class="sort-btn" data-col="acc">Accuracy <span class="arrow">▲▼</span></button></th>
+                        <th><button type="button" class="sort-btn" data-col="prec">Precision <span class="arrow">▲▼</span></button></th>
+                        <th><button type="button" class="sort-btn" data-col="rec">Recall <span class="arrow">▲▼</span></button></th>
+                        <th><button type="button" class="sort-btn" data-col="f1">F1 <span class="arrow">▲▼</span></button></th>
+                        <th><button type="button" class="sort-btn" data-col="auc">ROC-AUC <span class="arrow">▲▼</span></button></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in comparisons %}
+                    <tr data-model="{{ row.Model }}">
+                        <td data-key="model">{{ row.Model }}</td>
+                        <td data-key="acc" data-v="{{ (row.Accuracy*100)|round(1) }}">{{ (row.Accuracy*100)|round(1) }}%</td>
+                        <td data-key="prec" data-v="{{ (row.Precision*100)|round(1) }}">{{ (row.Precision*100)|round(1) }}%</td>
+                        <td data-key="rec" data-v="{{ (row.Recall*100)|round(1) }}">{{ (row.Recall*100)|round(1) }}%</td>
+                        <td data-key="f1" data-v="{{ (row.F1*100)|round(1) }}">{{ (row.F1*100)|round(1) }}%</td>
+                        <td data-key="auc" data-v="{{ (row['ROC-AUC']*100)|round(1) }}">{{ (row['ROC-AUC']*100)|round(1) }}%</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6"><div class="empty-note">No comparison results are available yet.</div></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <!-- Influential factors -->
+    <div class="card-x reveal">
+
+        <div class="card-head">
+            <div class="ico"><i class="bi bi-stars"></i></div>
+            <div class="grow">
+                <b>Most influential factors</b>
+                <span class="sub">The inputs that matter most to the model, ranked from most to least influential.</span>
+            </div>
+        </div>
+
+        <div class="factors">
+            {% for f in info.top5 %}
+            <div class="factor{{ ' first' if loop.first else '' }}">
+                <div class="rank">{{ loop.index }}</div>
+                <b>{{ labels[f] }}</b>
+                <span>Model feature</span>
+            </div>
+            {% else %}
+            <div class="empty-note" style="grid-column: 1 / -1">No factor ranking is available yet.</div>
+            {% endfor %}
+        </div>
+
+        <div class="factors-note">
+            <i class="bi bi-info-circle"></i>
+            <span>These factors help explain the estimate, but they are not guarantees. Use the focus areas on your readiness page to decide what to improve first.</span>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+(function () {
+    var root = document.getElementById("ab");
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    /* Enable reveal animations only when JavaScript is running */
+    root.classList.add("ab-js");
+
+    /* ---- Spotlight on hero ---- */
+    var hero = document.getElementById("abHero");
+    hero.addEventListener("pointermove", function (e) {
+        var r = hero.getBoundingClientRect();
+        hero.style.setProperty("--mx", (e.clientX - r.left) + "px");
+        hero.style.setProperty("--my", (e.clientY - r.top) + "px");
+    });
+
+    /* ---- Scroll reveal ---- */
+    var items = root.querySelectorAll(".reveal");
+    if ("IntersectionObserver" in window && !reduce) {
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) {
+                if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+            });
+        }, { threshold: 0.1 });
+        items.forEach(function (el) { io.observe(el); });
+    } else {
+        items.forEach(function (el) { el.classList.add("in"); });
+    }
+
+    /* ---- Metric cards: count up + bars ---- */
+    function animateMetrics() {
+        root.querySelectorAll(".count").forEach(function (el) {
+            var target = parseFloat(el.getAttribute("data-target")) || 0;
+            var duration = reduce ? 1 : 1500;
+            var start = performance.now();
+
+            function tick(now) {
+                var p = Math.min((now - start) / duration, 1);
+                var eased = 1 - Math.pow(1 - p, 3);
+                el.textContent = (target * eased).toFixed(1);
+                if (p < 1) { requestAnimationFrame(tick); }
+            }
+            requestAnimationFrame(tick);
+        });
+
+        root.querySelectorAll(".m-fill").forEach(function (bar, i) {
+            var w = Math.max(0, Math.min(100, parseFloat(bar.getAttribute("data-width")) || 0));
+            setTimeout(function () { bar.style.width = w + "%"; }, 200 + i * 150);
+        });
+    }
+
+    /* ---- Comparison table + chart ---- */
+    var table = document.getElementById("abTable");
+    var tbody = table.querySelector("tbody");
+    var chart = document.getElementById("abChart");
+    var chartNote = document.getElementById("abChartNote");
+    var deployedName = (document.getElementById("abModelName").textContent || "").trim().toLowerCase();
+
+    var metricNames = { acc: "Accuracy", prec: "Precision", rec: "Recall", f1: "F1", auc: "ROC-AUC" };
+    var currentMetric = "f1";
+
+    var rows = Array.prototype.slice.call(tbody.querySelectorAll("tr[data-model]"));
+
+    /* Mark the deployed model and the best value in each column */
+    rows.forEach(function (tr) {
+        var name = (tr.getAttribute("data-model") || "").trim().toLowerCase();
+        if (name && name === deployedName) {
+            tr.classList.add("deployed");
+            var first = tr.querySelector('td[data-key="model"]');
+            var badge = document.createElement("span");
+            badge.className = "row-badge";
+            badge.textContent = "Deployed";
+            first.appendChild(badge);
+        }
+    });
+
+    ["acc", "prec", "rec", "f1", "auc"].forEach(function (key) {
+        var best = -Infinity;
+        rows.forEach(function (tr) {
+            var v = parseFloat(tr.querySelector('td[data-key="' + key + '"]').getAttribute("data-v"));
+            if (!isNaN(v) && v > best) { best = v; }
+        });
+        rows.forEach(function (tr) {
+            var td = tr.querySelector('td[data-key="' + key + '"]');
+            var v = parseFloat(td.getAttribute("data-v"));
+            if (!isNaN(v) && v === best) { td.classList.add("best"); }
+        });
+    });
+
+    function value(tr, key) {
+        return parseFloat(tr.querySelector('td[data-key="' + key + '"]').getAttribute("data-v")) || 0;
+    }
+
+    function renderChart(metric) {
+        currentMetric = metric;
+        chart.innerHTML = "";
+
+        if (!rows.length) {
+            chartNote.textContent = "";
+            return;
+        }
+
+        var sorted = rows.slice().sort(function (a, b) { return value(b, metric) - value(a, metric); });
+        var fills = [];
+
+        sorted.forEach(function (tr, i) {
+            var v = value(tr, metric);
+            var name = tr.getAttribute("data-model");
+            var isDeployed = tr.classList.contains("deployed");
+
+            var row = document.createElement("div");
+            row.className = "bar-row" + (i === 0 ? " top" : "") + (isDeployed ? " deployed" : "");
+
+            var label = document.createElement("div");
+            label.className = "bar-name";
+            label.textContent = name;
+            if (isDeployed) {
+                var em = document.createElement("em");
+                em.textContent = "Deployed";
+                label.appendChild(em);
+            }
+
+            var track = document.createElement("div");
+            track.className = "bar-track";
+            var fill = document.createElement("div");
+            fill.className = "bar-fill";
+            track.appendChild(fill);
+
+            var val = document.createElement("div");
+            val.className = "bar-val";
+            val.textContent = v.toFixed(1) + "%";
+
+            row.appendChild(label);
+            row.appendChild(track);
+            row.appendChild(val);
+            chart.appendChild(row);
+
+            fills.push({ el: fill, w: Math.max(2, Math.min(100, v)) });
+        });
+
+        /* Animate the bars in */
+        requestAnimationFrame(function () {
+            requestAnimationFrame(function () {
+                fills.forEach(function (f) { f.el.style.width = f.w + "%"; });
+            });
+        });
+
+        chartNote.textContent = "Ranked by " + metricNames[metric] + ". Higher is better.";
+    }
+
+    root.querySelectorAll(".chip-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            root.querySelectorAll(".chip-btn").forEach(function (b) {
+                b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+            });
+            renderChart(btn.getAttribute("data-metric"));
+        });
+    });
+
+    /* Sortable table */
+    var sortState = { col: null, dir: "desc" };
+
+    table.querySelectorAll(".sort-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            var col = btn.getAttribute("data-col");
+            sortState.dir = (sortState.col === col && sortState.dir === "desc") ? "asc" : "desc";
+            sortState.col = col;
+
+            var sorted = rows.slice().sort(function (a, b) {
+                var cmp;
+                if (col === "model") {
+                    cmp = a.getAttribute("data-model").localeCompare(b.getAttribute("data-model"));
+                } else {
+                    cmp = value(a, col) - value(b, col);
+                }
+                return sortState.dir === "asc" ? cmp : -cmp;
+            });
+
+            sorted.forEach(function (tr) { tbody.appendChild(tr); });
+
+            table.querySelectorAll(".sort-btn").forEach(function (b) {
+                var on = b === btn;
+                b.classList.toggle("active", on);
+                b.querySelector(".arrow").textContent = on ? (sortState.dir === "asc" ? "▲" : "▼") : "▲▼";
+            });
+        });
+    });
+
+    /* ---- Start ---- */
+    window.addEventListener("load", function () {
+        animateMetrics();
+        renderChart(currentMetric);
+    });
+})();
+</script>
+
+{% endblock %}

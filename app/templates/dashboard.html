@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+
+{% block title %}Student overview · Prediction System{% endblock %}
+
+{% block page_heading %}
+Placement readiness across your cohort
+{% endblock %}
+
+{% block content %}
+
+{# ---------- Summary figures (based on the rows currently shown) ---------- #}
+{% set total = rows|length %}
+{% set ready = rows|selectattr('band', 'equalto', 'Ready')|list|length %}
+{% set improve = rows|selectattr('band', 'equalto', 'Needs Improvement')|list|length %}
+{% set risk = rows|selectattr('band', 'equalto', 'At-Risk')|list|length %}
+{% set chance_sum = namespace(value=0) %}
+{% set focus = [] %}
+{% for r in rows %}
+    {% set chance_sum.value = chance_sum.value + r.probability|float(0) %}
+    {% set g = (r.gaps or '').split(',')[0]|trim %}
+    {% if g %}{% set _ = focus.append({'key': g}) %}{% endif %}
+{% endfor %}
+{% set average = (chance_sum.value / total)|round|int if total else 0 %}
+
+<style>
+.so {
+    --ink: #17203a; --muted: #667089; --line: #e6e9f2; --brand: #4f46e5;
+    --ready: #0f9f6e; --improve: #d97706; --risk: #dc3545;
+    color: var(--ink);
+}
+.so .hero {
+    background: linear-gradient(120deg, #312e81, #4f46e5 55%, #7c3aed);
+    border-radius: 20px; padding: 32px; color: #fff; margin-bottom: 20px;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 20px;
+}
+.so .hero .kicker { font-size: .75rem; font-weight: 700; letter-spacing: .14em; opacity: .75; }
+.so .hero h1 { font-size: 2rem; font-weight: 800; margin: 6px 0 8px; color: #fff; }
+.so .hero p { margin: 0; max-width: 560px; opacity: .85; }
+.so .hero .cta {
+    background: #fff; color: #3730a3; font-weight: 700; padding: 12px 22px;
+    border-radius: 12px; text-decoration: none; white-space: nowrap;
+}
+.so .hero .cta:hover { background: #eef2ff; }
+
+.so .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 20px; }
+.so .stat, .so .panel {
+    background: #fff; border: 1px solid var(--line); border-radius: 16px;
+    box-shadow: 0 6px 20px rgba(23, 32, 58, .05);
+}
+.so .stat { padding: 18px 20px; border-top: 4px solid var(--accent, var(--brand)); }
+.so .stat span { display: block; color: var(--muted); font-size: .85rem; font-weight: 600; }
+.so .stat strong { font-size: 2rem; font-weight: 800; }
+.so .panel { padding: 22px; margin-bottom: 20px; }
+.so .panel h2 { font-size: 1.1rem; font-weight: 700; margin: 0; }
+
+.so .focus-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin-top: 16px; }
+.so .focus-top { display: flex; justify-content: space-between; font-size: .9rem; font-weight: 600; margin-bottom: 6px; gap: 8px; }
+.so .focus-top em { color: var(--muted); font-style: normal; font-weight: 500; white-space: nowrap; }
+.so .bar { height: 8px; background: #eef0f7; border-radius: 99px; overflow: hidden; }
+.so .bar i { display: block; height: 100%; border-radius: 99px; background: var(--accent, var(--brand)); }
+
+.so .toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+.so .tools { display: flex; flex-wrap: wrap; gap: 10px; }
+.so .search { border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; min-width: 220px; }
+.so .segments { display: flex; flex-wrap: wrap; background: #f1f3f9; border-radius: 12px; padding: 4px; margin: 0; }
+.so .segments input { position: absolute; opacity: 0; }
+.so .segments span { display: block; padding: 6px 12px; border-radius: 9px; font-size: .85rem; font-weight: 600; color: var(--muted); cursor: pointer; }
+.so .segments input:checked + span { background: #fff; color: var(--brand); box-shadow: 0 2px 6px rgba(23, 32, 58, .12); }
+.so .segments input:focus-visible + span { outline: 2px solid var(--brand); }
+
+.so table { width: 100%; border-collapse: collapse; }
+.so th { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.so td { padding: 14px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.so tbody tr:hover { background: #f8f9ff; }
+.so .who { display: flex; align-items: center; gap: 12px; }
+.so .avatar { width: 38px; height: 38px; flex: none; border-radius: 50%; display: grid; place-items: center; background: #eef2ff; color: var(--brand); font-weight: 800; }
+.so .who b { display: block; }
+.so .who small { color: var(--muted); }
+.so .chance { display: flex; align-items: center; gap: 10px; min-width: 150px; }
+.so .chance .bar { flex: 1; }
+.so .chance b { width: 52px; font-size: .9rem; }
+.so .pill { display: inline-block; padding: 5px 12px; border-radius: 99px; font-size: .78rem; font-weight: 700; white-space: nowrap; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, white); }
+.so .is-ready { --accent: var(--ready); }
+.so .is-improve { --accent: var(--improve); }
+.so .is-risk { --accent: var(--risk); }
+.so .empty { text-align: center; color: var(--muted); padding: 36px; }
+</style>
+
+<div class="so">
+
+    <header class="hero">
+        <div>
+            <div class="kicker">COORDINATOR WORKSPACE</div>
+            <h1>Student overview</h1>
+            <p>Review each student's latest assessment and identify common areas where additional support may help.</p>
+        </div>
+        <a class="cta" href="{{ url_for('batch') }}">Batch analysis &rarr;</a>
+    </header>
+
+    <section class="stats">
+        <div class="stat"><span>Students shown</span><strong>{{ total }}</strong></div>
+        <div class="stat"><span>Average chance</span><strong>{{ average }}%</strong></div>
+        <div class="stat is-ready"><span>Ready</span><strong>{{ ready }}</strong></div>
+        <div class="stat is-improve"><span>Needs Improvement</span><strong>{{ improve }}</strong></div>
+        <div class="stat is-risk"><span>At-Risk</span><strong>{{ risk }}</strong></div>
+    </section>
+
+    {% if focus %}
+    <section class="panel">
+        <h2>Common focus areas</h2>
+        <div class="focus-grid">
+            {% set counts = [] %}
+            {% for key, items in focus|groupby('key') %}
+                {% set _ = counts.append({'key': key, 'n': items|length}) %}
+            {% endfor %}
+            {% for item in (counts|sort(attribute='n', reverse=true))[:4] %}
+            <div>
+                <div class="focus-top">
+                    {{ labels.get(item.key, item.key) }}
+                    <em>{{ item.n }} of {{ total }}</em>
+                </div>
+                <div class="bar"><i data-width="{{ (item.n / total * 100)|round }}"></i></div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="panel">
+        <div class="toolbar">
+            <h2>Latest student assessments</h2>
+            <div class="tools">
+                <input type="search" class="search" id="studentSearch" placeholder="Search name or email" aria-label="Search students">
+                <form method="get" class="segments">
+                    {% for value, text in [('', 'All'), ('Ready', 'Ready'), ('Needs Improvement', 'Needs Improvement'), ('At-Risk', 'At-Risk')] %}
+                    <label>
+                        <input type="radio" name="band" value="{{ value }}" onchange="this.form.submit()"
+                               {{ 'checked' if (band or '') == value }}>
+                        <span>{{ text }}</span>
+                    </label>
+                    {% endfor %}
+                </form>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Chance</th>
+                        <th>Readiness</th>
+                        <th>Top focus area</th>
+                        <th>Last assessed</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in rows %}
+                    {% set tone = 'is-ready' if r.band == 'Ready' else ('is-risk' if r.band == 'At-Risk' else 'is-improve') %}
+                    {% set g = (r.gaps or '').split(',')[0]|trim %}
+                    <tr class="student-row">
+                        <td>
+                            <div class="who">
+                                <div class="avatar">{{ (r.name or '?')[0]|upper }}</div>
+                                <div><b>{{ r.name }}</b><small>{{ r.email }}</small></div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="chance {{ tone }}">
+                                <b>{{ r.probability }}%</b>
+                                <div class="bar"><i data-width="{{ r.probability }}"></i></div>
+                            </div>
+                        </td>
+                        <td><span class="pill {{ tone }}">{{ r.band }}</span></td>
+                        <td>{{ labels.get(g, g) if g else '—' }}</td>
+                        <td class="text-nowrap">{{ r.created_at }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="empty">No student assessments found yet.</td>
+                    </tr>
+                    {% endfor %}
+                    <tr id="noMatch" hidden>
+                        <td colspan="5" class="empty">No students match your search.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+<script>
+document.querySelectorAll('.so [data-width]').forEach(function (bar) {
+    bar.style.width = bar.dataset.width + '%';
+});
+
+document.getElementById('studentSearch').addEventListener('input', function () {
+    const q = this.value.trim().toLowerCase();
+    const rows = document.querySelectorAll('.so .student-row');
+    let visible = 0;
+    rows.forEach(function (row) {
+        const match = row.querySelector('.who').textContent.toLowerCase().includes(q);
+        row.hidden = !match;
+        if (match) visible++;
+    });
+    document.getElementById('noMatch').hidden = !rows.length || visible > 0;
+});
+</script>
+
+{% endblock %}

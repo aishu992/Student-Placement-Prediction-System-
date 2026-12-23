@@ -1,0 +1,431 @@
+{% extends "base.html" %}
+{% block title %}My details · Pathway AI{% endblock %}
+{% block page_heading %}Build your student profile{% endblock %}
+
+{% block content %}
+
+<style>
+.pf {
+    --p-ink: #14123a;
+    --p-ink2: #221f5c;
+    --p-violet: #6a4cff;
+    --p-pink: #ff5c8a;
+    --p-teal: #12c2a4;
+    --p-amber: #ffb02e;
+    --p-text: #25234d;
+    --p-muted: #6f6c96;
+    --p-track: #ebe8fb;
+    --p-red: #d6264f;
+}
+
+/* ---------- Hero ---------- */
+
+.pf .pf-hero {
+    --mx: 75%;
+    --my: 30%;
+    position: relative;
+    overflow: hidden;
+    border-radius: 26px;
+    padding: 40px 36px;
+    margin-bottom: 20px;
+    color: #fff;
+    background:
+        radial-gradient(circle at 12% 20%, rgba(106,76,255,.55), transparent 45%),
+        radial-gradient(circle at 92% 85%, rgba(255,92,138,.4), transparent 45%),
+        var(--p-ink);
+}
+
+.pf .pf-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(380px circle at var(--mx) var(--my), rgba(255,255,255,.13), transparent 60%);
+    pointer-events: none;
+}
+
+.pf .pf-hero > * { position: relative; }
+
+.pf .page-kicker {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    padding: 7px 15px;
+    border-radius: 30px;
+    background: rgba(255,255,255,.14);
+    border: 1px solid rgba(255,255,255,.25);
+    color: #e3dfff;
+    margin-bottom: 16px;
+}
+
+.pf .page-title {
+    margin: 0 0 10px;
+    font-size: clamp(28px, 5vw, 44px);
+    font-weight: 800;
+    letter-spacing: -.02em;
+    line-height: 1.1;
+    color: #fff;
+}
+
+.pf .page-subtitle {
+    margin: 0;
+    max-width: 620px;
+    color: #cbc7f5;
+    font-size: 17px;
+    line-height: 1.65;
+}
+
+/* ---------- Progress (sticky) ---------- */
+
+.pf .progress-card {
+    position: sticky;
+    top: 10px;
+    z-index: 20;
+    background: #fff;
+    border-radius: 20px;
+    padding: 18px 22px;
+    margin-bottom: 20px;
+    box-shadow: 0 10px 30px rgba(20,18,58,.12);
+}
+
+.pf .progress-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.pf .progress-row b { color: var(--p-ink); font-size: 16px; }
+.pf #pfCount { color: var(--p-violet); font-weight: 800; }
+
+.pf .progress-track {
+    height: 12px;
+    background: var(--p-track);
+    border-radius: 20px;
+    overflow: hidden;
+    margin-top: 12px;
+}
+
+.pf .progress-fill {
+    height: 100%;
+    width: 0;
+    border-radius: 20px;
+    background: linear-gradient(90deg, var(--p-violet), var(--p-pink));
+    transition: width .45s cubic-bezier(.2,.8,.2,1);
+}
+
+.pf .progress-fill.complete { background: linear-gradient(90deg, #12c2a4, #7be3cf); }
+
+.pf #pfHint { margin: 10px 0 0; font-size: 14px; color: var(--p-muted); }
+
+/* ---------- Form card ---------- */
+
+.pf .surface-card {
+    background: #fff;
+    border-radius: 26px;
+    padding: 30px;
+    box-shadow: 0 10px 34px rgba(20,18,58,.08);
+    border: none;
+    border-top: 6px solid var(--p-violet);
+}
+
+.pf .card-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.pf .card-head .ico {
+    width: 50px;
+    height: 50px;
+    border-radius: 15px;
+    background: #e6e1ff;
+    color: #5b3df0;
+    display: grid;
+    place-items: center;
+    font-size: 24px;
+    flex-shrink: 0;
+}
+
+.pf .card-head b { display: block; font-size: 19px; color: var(--p-ink); }
+.pf .card-head span { font-size: 14px; color: var(--p-muted); }
+
+/* Style whatever fields _fields.html outputs */
+
+.pf .form-label,
+.pf label {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--p-text);
+    margin-bottom: 7px;
+}
+
+.pf .form-control,
+.pf .form-select,
+.pf input[type="text"],
+.pf input[type="number"],
+.pf input[type="email"],
+.pf select,
+.pf textarea {
+    min-height: 52px;
+    padding: 10px 16px;
+    border: 2px solid var(--p-track);
+    border-radius: 14px;
+    background-color: #faf9ff;
+    font-family: inherit;
+    font-size: 16px;
+    color: var(--p-ink);
+    transition: border-color .2s, background-color .2s, box-shadow .2s;
+}
+
+.pf .form-control:hover,
+.pf .form-select:hover { border-color: #d3cdf5; }
+
+.pf .form-control:focus,
+.pf .form-select:focus,
+.pf input:focus,
+.pf select:focus,
+.pf textarea:focus {
+    outline: none;
+    border-color: var(--p-violet);
+    background-color: #fff;
+    box-shadow: 0 0 0 4px rgba(106,76,255,.15);
+}
+
+/* Filled and invalid states (added by the script) */
+.pf .is-filled { border-color: #7be3cf !important; background-color: #f4fdfa !important; }
+.pf .is-missing { border-color: #ff9bb3 !important; background-color: #fff6f8 !important; }
+
+.pf .form-text, .pf small { color: var(--p-muted); }
+
+/* ---------- Note + button ---------- */
+
+.pf .muted-note {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-top: 26px;
+    padding: 16px 20px;
+    border-radius: 16px;
+    background: #eef4ff;
+    color: #2f4a8a;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.pf .muted-note i { font-size: 20px; margin-top: 1px; }
+
+.pf .save-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 22px;
+    padding: 16px 34px;
+    border: none;
+    border-radius: 16px;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 700;
+    color: #fff;
+    cursor: pointer;
+    background: linear-gradient(120deg, var(--p-violet), var(--p-pink));
+    transition: transform .2s, box-shadow .2s, opacity .2s;
+}
+
+.pf .save-btn:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(255,92,138,.35); }
+.pf .save-btn:focus-visible { outline: 3px solid var(--p-ink); outline-offset: 3px; }
+.pf .save-btn:disabled { opacity: .75; cursor: wait; }
+
+.pf .spinner {
+    display: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 3px solid rgba(255,255,255,.4);
+    border-top-color: #fff;
+    animation: pfspin .8s linear infinite;
+}
+
+.pf .save-btn.loading .spinner { display: inline-block; }
+.pf .save-btn.loading .btn-ico { display: none; }
+
+@keyframes pfspin { to { transform: rotate(360deg); } }
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 640px) {
+    .pf .pf-hero { padding: 28px 20px; border-radius: 20px; }
+    .pf .surface-card { padding: 22px 16px; border-radius: 20px; }
+    .pf .progress-card { padding: 14px 16px; }
+    .pf .save-btn { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pf .progress-fill, .pf .save-btn,
+    .pf .form-control, .pf .form-select { transition: none; }
+    .pf .spinner { animation: none; }
+}
+</style>
+
+<div class="pf" id="pf">
+
+    <!-- Hero -->
+    <div class="pf-hero" id="pfHero">
+        <div class="page-kicker">STUDENT PROFILE</div>
+        <h1 class="page-title">My details</h1>
+        <p class="page-subtitle">Enter your latest academic, aptitude and skill information. All 13 fields are required for the assessment.</p>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-card" role="status" aria-live="polite">
+        <div class="progress-row">
+            <b>Profile completion</b>
+            <span><span id="pfCount">0</span> of <span id="pfTotal">13</span> fields completed</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="pfFill"></div></div>
+        <p id="pfHint">Fill in every field to unlock your readiness check.</p>
+    </div>
+
+    <!-- Form -->
+    <form method="post" id="pfForm">
+        <div class="surface-card">
+
+            <div class="card-head">
+                <div class="ico"><i class="bi bi-person-lines-fill"></i></div>
+                <div>
+                    <b>Your academic and skill details</b>
+                    <span>Use your most recent scores</span>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                {% include "_fields.html" %}
+            </div>
+
+            <div class="muted-note">
+                <i class="bi bi-lightbulb"></i>
+                <span>Use your current scores as accurately as possible. The quality of the estimate depends on the information you enter.</span>
+            </div>
+
+            <button type="submit" class="save-btn" id="pfSave">
+                <span class="spinner" aria-hidden="true"></span>
+                <i class="bi bi-check2-circle btn-ico"></i>
+                <span id="pfSaveText">Save profile and check readiness</span>
+            </button>
+
+        </div>
+    </form>
+
+</div>
+
+<script>
+(function () {
+    var root = document.getElementById("pf");
+    var form = document.getElementById("pfForm");
+    var hero = document.getElementById("pfHero");
+    var fill = document.getElementById("pfFill");
+    var countEl = document.getElementById("pfCount");
+    var totalEl = document.getElementById("pfTotal");
+    var hintEl = document.getElementById("pfHint");
+    var saveBtn = document.getElementById("pfSave");
+    var saveText = document.getElementById("pfSaveText");
+
+    /* Soft spotlight on the hero */
+    hero.addEventListener("pointermove", function (e) {
+        var r = hero.getBoundingClientRect();
+        hero.style.setProperty("--mx", (e.clientX - r.left) + "px");
+        hero.style.setProperty("--my", (e.clientY - r.top) + "px");
+    });
+
+    /* Find the real fields rendered by _fields.html */
+    var all = form.querySelectorAll("input, select, textarea");
+    var fields = [];
+    var seenRadio = {};
+
+    all.forEach(function (el) {
+        var t = (el.type || "").toLowerCase();
+        if (t === "hidden" || t === "submit" || t === "button") { return; }
+        if (t === "radio") {
+            if (seenRadio[el.name]) { return; }
+            seenRadio[el.name] = true;
+        }
+        fields.push(el);
+    });
+
+    function isFilled(el) {
+        var t = (el.type || "").toLowerCase();
+        if (t === "radio") {
+            return !!form.querySelector('input[type="radio"][name="' + el.name + '"]:checked');
+        }
+        if (t === "checkbox") { return el.checked; }
+        return String(el.value).trim() !== "";
+    }
+
+    function paintField(el) {
+        var t = (el.type || "").toLowerCase();
+        if (t === "radio" || t === "checkbox") { return; }
+        el.classList.toggle("is-filled", isFilled(el));
+        el.classList.remove("is-missing");
+    }
+
+    function update() {
+        var done = 0;
+        fields.forEach(function (el) { if (isFilled(el)) { done++; } });
+
+        var total = fields.length || 13;
+        var pct = Math.round((done / total) * 100);
+
+        countEl.textContent = done;
+        totalEl.textContent = total;
+        fill.style.width = pct + "%";
+        fill.classList.toggle("complete", done === total);
+
+        if (done === total) {
+            hintEl.textContent = "All set! You can save your profile and check your readiness.";
+        } else {
+            var left = total - done;
+            hintEl.textContent = left + " more field" + (left === 1 ? "" : "s") + " to go.";
+        }
+    }
+
+    fields.forEach(function (el) {
+        paintField(el);
+        el.addEventListener("input", function () { paintField(el); update(); });
+        el.addEventListener("change", function () { paintField(el); update(); });
+    });
+
+    update();
+
+    /* On submit: highlight anything missing, otherwise show the loading state */
+    form.addEventListener("submit", function (e) {
+        var firstMissing = null;
+
+        fields.forEach(function (el) {
+            if (el.required && !isFilled(el)) {
+                el.classList.add("is-missing");
+                if (!firstMissing) { firstMissing = el; }
+            }
+        });
+
+        if (firstMissing) { firstMissing.focus(); return; }
+
+        saveBtn.disabled = true;
+        saveBtn.classList.add("loading");
+        saveText.textContent = "Saving...";
+    });
+
+    /* Reset the button if the user returns with the browser's Back button */
+    window.addEventListener("pageshow", function (e) {
+        if (e.persisted) {
+            saveBtn.disabled = false;
+            saveBtn.classList.remove("loading");
+            saveText.textContent = "Save profile and check readiness";
+        }
+    });
+})();
+</script>
+
+{% endblock %}

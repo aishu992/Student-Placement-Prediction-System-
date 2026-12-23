@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Placement Assessment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --ink: #14123a;
+    --ink-2: #221f5c;
+    --paper: #f4f2ff;
+    --card: #ffffff;
+    --text: #25234d;
+    --muted: #6f6c96;
+    --violet: #6a4cff;
+    --pink: #ff5c8a;
+    --amber: #ffb02e;
+    --teal: #12c2a4;
+    --blue: #3d8bff;
+    --track: #ebe8fb;
+    --danger: #d6264f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: 'DM Sans', 'Segoe UI', Arial, sans-serif;
+    background: var(--paper);
+    color: var(--text);
+    line-height: 1.5;
+}
+
+h1, h2, h3, #timer { font-family: 'Space Grotesk', 'Segoe UI', sans-serif; }
+
+/* ---------- HEADER ---------- */
+
+.header {
+    background: var(--ink);
+    color: #fff;
+    padding: 14px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 6px 24px rgba(20,18,58,.25);
+}
+
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand i {
+    width: 34px; height: 34px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, var(--violet), var(--pink));
+    display: grid; place-items: center;
+    font-style: normal; font-weight: 700;
+}
+.header h2 { margin: 0; font-size: 19px; letter-spacing: -.01em; }
+
+#timer {
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.25);
+    color: #fff;
+    padding: 9px 18px;
+    border-radius: 12px;
+    font-size: 20px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+#timer::before { content: "⏱ "; }
+#timer.low { background: var(--danger); border-color: var(--danger); }
+
+/* ---------- LAYOUT ---------- */
+
+.container { width: 94%; max-width: 900px; margin: 28px auto; }
+
+.card {
+    background: var(--card);
+    padding: 28px;
+    border-radius: 22px;
+    margin-bottom: 22px;
+    box-shadow: 0 8px 28px rgba(20,18,58,.07);
+}
+
+.section-title {
+    margin: 0 0 8px;
+    font-size: 20px;
+    letter-spacing: -.01em;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.section-title .ico {
+    width: 42px; height: 42px;
+    border-radius: 13px;
+    display: grid; place-items: center;
+    font-size: 21px;
+    background: color-mix(in srgb, var(--c) 15%, white);
+}
+
+.sec { --c: var(--violet); border-top: 5px solid var(--c); }
+.sec.technical { --c: var(--blue); }
+.sec.coding { --c: var(--pink); }
+.sec.communication { --c: var(--amber); }
+
+/* ---------- PROGRESS ---------- */
+
+.progress-card { position: sticky; top: 76px; z-index: 50; padding: 18px 24px; }
+.progress-card .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.progress-card h3 { margin: 0; font-size: 16px; }
+
+.progress-bg { height: 12px; background: var(--track); border-radius: 20px; overflow: hidden; margin-top: 12px; }
+
+#progressBar {
+    height: 100%;
+    width: 0%;
+    border-radius: 20px;
+    background: linear-gradient(90deg, var(--violet), var(--pink));
+    transition: width .35s cubic-bezier(.2,.8,.2,1);
+}
+
+#progressText { font-size: 14px; color: var(--muted); font-weight: 500; }
+
+.small-note { font-size: 13px; color: var(--muted); line-height: 1.5; margin: 10px 0 0; }
+
+/* ---------- QUESTIONS ---------- */
+
+.question { padding: 22px 0; border-bottom: 1px dashed #dcd8f3; }
+.question:last-child { border-bottom: none; padding-bottom: 4px; }
+
+.question p {
+    font-weight: 700;
+    line-height: 1.5;
+    margin: 0 0 14px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+
+.qnum {
+    flex-shrink: 0;
+    min-width: 30px; height: 30px;
+    border-radius: 10px;
+    background: var(--c);
+    color: #fff;
+    font-size: 14px;
+    display: grid; place-items: center;
+}
+
+.option {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin: 9px 0 9px 42px;
+    padding: 12px 16px;
+    border: 2px solid var(--track);
+    border-radius: 14px;
+    cursor: pointer;
+    line-height: 1.5;
+    transition: border-color .15s, background .15s, transform .15s;
+}
+
+.option:hover { border-color: var(--c); background: color-mix(in srgb, var(--c) 6%, white); }
+.option:has(input:checked) { border-color: var(--c); background: color-mix(in srgb, var(--c) 12%, white); }
+.option:focus-within { outline: 3px solid color-mix(in srgb, var(--c) 40%, white); outline-offset: 2px; }
+
+.option input { margin: 4px 0 0; accent-color: var(--c); width: 18px; height: 18px; flex-shrink: 0; }
+
+/* ---------- BUTTONS ---------- */
+
+.submit-btn, .start-btn, .resume-btn {
+    background: var(--ink);
+    color: #fff;
+    border: none;
+    padding: 14px 28px;
+    border-radius: 14px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .2s, box-shadow .2s, background .2s;
+}
+
+.submit-btn:hover:not(:disabled), .start-btn:hover:not(:disabled), .resume-btn:hover:not(:disabled) {
+    background: var(--violet);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(106,76,255,.35);
+}
+
+.submit-btn:focus-visible, .start-btn:focus-visible, .resume-btn:focus-visible { outline: 3px solid var(--pink); outline-offset: 3px; }
+
+button:disabled { opacity: .45; cursor: not-allowed; }
+
+.submit-btn { padding: 17px 44px; font-size: 17px; background: linear-gradient(120deg, var(--violet), var(--pink)); }
+.submit-area { text-align: center; padding: 10px 0 40px; }
+
+/* ---------- PERMISSION SCREEN ---------- */
+
+#permissionScreen {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 24px 16px;
+    overflow-y: auto;
+    background:
+        radial-gradient(circle at 15% 15%, rgba(106,76,255,.55), transparent 45%),
+        radial-gradient(circle at 90% 85%, rgba(255,92,138,.4), transparent 45%),
+        var(--ink);
+}
+
+.permission-box {
+    background: #fff;
+    width: 100%;
+    max-width: 580px;
+    padding: 34px;
+    border-radius: 26px;
+    text-align: center;
+    margin: auto;
+    box-shadow: 0 30px 70px rgba(0,0,0,.35);
+}
+
+.permission-box h2 { margin: 0 0 8px; font-size: 28px; letter-spacing: -.02em; }
+.permission-box > p { color: var(--muted); margin: 0 0 20px; }
+
+.permission-item {
+    background: #f6f4ff;
+    padding: 14px 16px;
+    border-radius: 14px;
+    margin: 12px 0 8px;
+    text-align: left;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+}
+
+.permission-status { font-weight: 700; font-size: 14px; color: var(--danger); }
+
+#cameraPreview {
+    width: 200px;
+    height: 145px;
+    object-fit: cover;
+    background: #222;
+    border-radius: 14px;
+    display: none;
+    margin: 12px auto;
+    border: 3px solid var(--teal);
+}
+
+.consent {
+    text-align: left;
+    margin: 22px 0 14px;
+    line-height: 1.5;
+    font-size: 14px;
+    background: #fff8e6;
+    border: 1px solid #ffe2a1;
+    border-radius: 14px;
+    padding: 14px 16px;
+}
+.consent label { display: flex; gap: 12px; cursor: pointer; }
+.consent input { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--violet); flex-shrink: 0; }
+
+#startExamButton { width: 100%; margin-top: 6px; padding: 16px; }
+#permissionMessage { color: var(--danger); min-height: 18px; }
+
+/* ---------- WARNING POPUP ---------- */
+
+#warningOverlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background: rgba(20,18,58,.88);
+    backdrop-filter: blur(5px);
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.warning-box {
+    background: #fff;
+    width: 100%;
+    max-width: 470px;
+    padding: 34px;
+    border-radius: 26px;
+    text-align: center;
+    border-top: 6px solid var(--danger);
+}
+
+.warning-box h2 { color: var(--danger); margin: 8px 0 4px; }
+.warning-box h3 { margin: 0 0 12px; font-size: 18px; }
+.warning-icon { font-size: 54px; }
+#warningReason { color: var(--muted); line-height: 1.5; }
+#warningInstruction { color: var(--danger); font-weight: 700; }
+#warningError { display: none; color: var(--danger); margin-top: 12px; }
+
+/* ---------- MOBILE ---------- */
+
+@media (max-width: 600px) {
+    .header { padding: 12px 14px; }
+    .header h2 { font-size: 15px; }
+    #timer { font-size: 16px; padding: 7px 12px; }
+    .card { padding: 20px 16px; border-radius: 18px; }
+    .progress-card { top: 64px; padding: 14px 16px; }
+    .option { margin-left: 0; }
+    .permission-box, .warning-box { padding: 24px 18px; }
+    .permission-box h2 { font-size: 23px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- Flask configuration is kept outside JavaScript -->
+<div id="examConfig"
+     data-attempt-id="{{ attempt_id }}"
+     data-warning-count="{{ warning_count|default(0) }}"
+     data-is-paused="{{ is_paused|default(false)|lower }}"
+     data-violation-url="{{ url_for('exam.record_violation') }}"
+     data-resume-url="{{ url_for('exam.resume_exam') }}"
+     data-result-url="{{ url_for('exam.exam_result', attempt_id=attempt_id) }}">
+</div>
+
+<div class="header">
+    <div class="brand">
+        <i>P</i>
+        <h2>Student Placement Assessment</h2>
+    </div>
+    <div id="timer">50:00</div>
+</div>
+
+<!-- Permission screen -->
+<div id="permissionScreen">
+    <div class="permission-box">
+
+        <h2>Before you start</h2>
+
+        <p>
+            Please read the instructions and provide the required permissions
+            before starting your assessment.
+        </p>
+
+        <div class="permission-item">
+            <span>📷 Camera</span>
+            <span id="cameraStatus" class="permission-status">Not enabled</span>
+        </div>
+
+        <button type="button" onclick="requestCamera()" class="start-btn">
+            Enable Camera
+        </button>
+
+        <video id="cameraPreview" autoplay muted playsinline></video>
+
+        <div class="permission-item">
+            <span>🎤 Microphone</span>
+            <span id="micStatus" class="permission-status">Not enabled</span>
+        </div>
+
+        <button type="button" onclick="requestMicrophone()" class="start-btn">
+            Enable Microphone
+        </button>
+
+        <div class="permission-item">
+            <span>🖥️ Screen Sharing</span>
+            <span id="screenStatus" class="permission-status">Not enabled</span>
+        </div>
+
+        <button type="button" onclick="requestScreen()" class="start-btn">
+            Share Screen
+        </button>
+
+        <div class="consent">
+            <label>
+                <input type="checkbox" id="consentCheckbox"
+                       onchange="checkStartButton()">
+
+                <span>
+                    I consent to camera, microphone and screen-sharing monitoring
+                    during this examination. I understand that violations may
+                    result in warnings or termination of my assessment.
+                </span>
+            </label>
+        </div>
+
+        <p class="small-note">
+            Please allow camera, microphone and screen-sharing permissions
+            in your browser.
+        </p>
+
+        <button type="button" id="startExamButton"
+                class="start-btn" onclick="beginExam()" disabled>
+            Start Examination
+        </button>
+
+        <p id="permissionMessage" class="small-note"></p>
+
+    </div>
+</div>
+
+<!-- Warning popup -->
+<div id="warningOverlay">
+    <div class="warning-box">
+
+        <div class="warning-icon">⚠️</div>
+
+        <h2>Examination Warning</h2>
+
+        <h3 id="warningNumber">Warning 1 of 3</h3>
+
+        <p id="warningReason">
+            Examination monitoring violation detected.
+        </p>
+
+        <p id="warningInstruction">
+            Your examination has been paused.
+        </p>
+
+        <button type="button" id="resumeButton"
+                class="resume-btn" onclick="acknowledgeWarning()">
+            I Understand - Resume Exam
+        </button>
+
+        <p id="warningError"></p>
+
+    </div>
+</div>
+
+<div class="container">
+
+    <div class="card progress-card">
+        <div class="row">
+            <h3>Assessment progress</h3>
+            <div id="progressText">0 of 30 questions answered</div>
+        </div>
+
+        <div class="progress-bg">
+            <div id="progressBar"></div>
+        </div>
+    </div>
+
+    <form id="examForm" method="POST"
+          action="{{ url_for('exam.take_exam') }}">
+
+        <input type="hidden" name="attempt_id" value="{{ attempt_id }}">
+
+        <!-- Aptitude section -->
+        <div class="card sec aptitude">
+            <h3 class="section-title"><span class="ico">🧠</span> Section 1: Aptitude</h3>
+
+            {% for q in aptitude_questions %}
+            {% set qi = loop.index0 %}
+
+            <div class="question">
+                <p><span class="qnum">{{ loop.index }}</span> <span>{{ q.question }}</span></p>
+
+                {% for option in q.options %}
+                {% set oi = loop.index0 %}
+
+                <label class="option">
+                    <input type="radio"
+                           name="aptitude_{{ qi }}"
+                           value="{{ oi }}"
+                           onchange="updateProgress()">
+                    <span>{{ option }}</span>
+                </label>
+
+                {% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Technical section -->
+        <div class="card sec technical">
+            <h3 class="section-title"><span class="ico">💻</span> Section 2: Technical</h3>
+
+            {% for q in technical_questions %}
+            {% set qi = loop.index0 %}
+
+            <div class="question">
+                <p><span class="qnum">{{ loop.index }}</span> <span>{{ q.question }}</span></p>
+
+                {% for option in q.options %}
+                {% set oi = loop.index0 %}
+
+                <label class="option">
+                    <input type="radio"
+                           name="technical_{{ qi }}"
+                           value="{{ oi }}"
+                           onchange="updateProgress()">
+                    <span>{{ option }}</span>
+                </label>
+
+                {% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Coding section -->
+        <div class="card sec coding">
+            <h3 class="section-title"><span class="ico">⚡</span> Section 3: Coding</h3>
+
+            {% for q in coding_questions %}
+            {% set qi = loop.index0 %}
+
+            <div class="question">
+                <p><span class="qnum">{{ loop.index }}</span> <span>{{ q.question }}</span></p>
+
+                {% for option in q.options %}
+                {% set oi = loop.index0 %}
+
+                <label class="option">
+                    <input type="radio"
+                           name="coding_{{ qi }}"
+                           value="{{ oi }}"
+                           onchange="updateProgress()">
+                    <span>{{ option }}</span>
+                </label>
+
+                {% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Communication section -->
+        <div class="card sec communication">
+            <h3 class="section-title"><span class="ico">🗣️</span> Section 4: Communication</h3>
+
+            {% for q in communication_questions %}
+            {% set qi = loop.index0 %}
+
+            <div class="question">
+                <p><span class="qnum">{{ loop.index }}</span> <span>{{ q.question }}</span></p>
+
+                {% for option in q.options %}
+                {% set oi = loop.index0 %}
+
+                <label class="option">
+                    <input type="radio"
+                           name="communication_{{ qi }}"
+                           value="{{ oi }}"
+                           onchange="updateProgress()">
+                    <span>{{ option }}</span>
+                </label>
+
+                {% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="submit-area">
+            <p class="small-note" style="margin-bottom:16px">
+                Answer all questions and submit your examination before the timer
+                reaches zero.
+            </p>
+            <button type="submit" class="submit-btn" id="submitButton">
+                Submit Examination
+            </button>
+        </div>
+
+    </form>
+</div>
+
+<script>
+"use strict";
+
+/* ---------------------------------------
+   CONFIGURATION
+--------------------------------------- */
+
+const examConfig = document.getElementById("examConfig");
+
+const ATTEMPT_ID = examConfig.dataset.attemptId;
+const INITIAL_WARNINGS = Number(examConfig.dataset.warningCount || 0);
+const INITIALLY_PAUSED = examConfig.dataset.isPaused === "true";
+
+const VIOLATION_URL = examConfig.dataset.violationUrl;
+const RESUME_URL = examConfig.dataset.resumeUrl;
+const RESULT_URL = examConfig.dataset.resultUrl;
+
+const TOTAL_QUESTIONS = 30;
+const EXAM_DURATION = 50 * 60;
+const MAX_WARNINGS = 3;
+
+const TIMER_KEY = "placement_exam_timer_" + ATTEMPT_ID;
+
+let remainingSeconds = EXAM_DURATION;
+let timerInterval = null;
+
+let monitoringStarted = false;
+let examStarted = false;
+let examPaused = false;
+let submitted = false;
+let reportingViolation = false;
+
+let warningCount = INITIAL_WARNINGS;
+
+let cameraStream = null;
+let microphoneStream = null;
+let screenStream = null;
+
+let faceDetector = null;
+let faceCheckInterval = null;
+
+let noFaceSince = null;
+let multipleFacesSince = null;
+
+
+/* ---------------------------------------
+   TIMER
+--------------------------------------- */
+
+function loadTimer() {
+
+    const saved = sessionStorage.getItem(TIMER_KEY);
+
+    if (saved !== null) {
+
+        const value = Number(saved);
+
+        if (Number.isFinite(value) && value >= 0) {
+            remainingSeconds = Math.floor(value);
+        }
+    }
+
+    updateTimerDisplay();
+}
+
+function saveTimer() {
+    sessionStorage.setItem(TIMER_KEY, String(remainingSeconds));
+}
+
+function updateTimerDisplay() {
+
+    const minutes = Math.floor(remainingSeconds / 60);
+    const seconds = remainingSeconds % 60;
+
+    const timer = document.getElementById("timer");
+
+    timer.textContent =
+        String(minutes).padStart(2, "0") + ":" +
+        String(seconds).padStart(2, "0");
+
+    // Turns red in the last 5 minutes
+    timer.classList.toggle("low", remainingSeconds <= 300);
+}
+
+function startTimer() {
+
+    if (timerInterval || submitted || examPaused) {
+        return;
+    }
+
+    timerInterval = setInterval(function () {
+
+        if (submitted || examPaused) {
+            return;
+        }
+
+        if (remainingSeconds <= 0) {
+
+            remainingSeconds = 0;
+            updateTimerDisplay();
+            saveTimer();
+            stopTimer();
+            submitExamAutomatically();
+
+            return;
+        }
+
+        remainingSeconds--;
+
+        updateTimerDisplay();
+        saveTimer();
+
+    }, 1000);
+}
+
+function stopTimer() {
+
+    if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+    }
+}
+
+
+/* ---------------------------------------
+   PERMISSION STATUS
+--------------------------------------- */
+
+function setStatus(id, message, success) {
+
+    const element = document.getElementById(id);
+
+    element.textContent = message;
+    element.style.color = success ? "#0b7d68" : "#d6264f";
+
+    checkStartButton();
+}
+
+function checkStartButton() {
+
+    const consent =
+        document.getElementById("consentCheckbox").checked;
+
+    const cameraReady =
+        cameraStream &&
+        cameraStream.getVideoTracks().some(
+            track => track.readyState === "live"
+        );
+
+    const micReady =
+        microphoneStream &&
+        microphoneStream.getAudioTracks().some(
+            track => track.readyState === "live"
+        );
+
+    const screenReady =
+        screenStream &&
+        screenStream.getVideoTracks().some(
+            track => track.readyState === "live"
+        );
+
+    document.getElementById("startExamButton").disabled =
+        !(consent && cameraReady && micReady && screenReady);
+}
+
+
+/* ---------------------------------------
+   CAMERA
+--------------------------------------- */
+
+async function requestCamera() {
+
+    try {
+
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+            video: true
+        });
+
+        const video = document.getElementById("cameraPreview");
+
+        video.srcObject = cameraStream;
+        video.style.display = "block";
+
+        setStatus("cameraStatus", "Enabled", true);
+
+        cameraStream.getVideoTracks().forEach(track => {
+
+            track.addEventListener("ended", function () {
+
+                setStatus("cameraStatus", "Disconnected", false);
+
+                if (monitoringStarted && !submitted) {
+                    reportViolation("Camera disconnected");
+                }
+            });
+
+        });
+
+    } catch (error) {
+
+        setStatus("cameraStatus", "Permission denied", false);
+
+        document.getElementById("permissionMessage").textContent =
+            "Please allow camera access in your browser.";
+
+    }
+}
+
+
+/* ---------------------------------------
+   MICROPHONE
+--------------------------------------- */
+
+async function requestMicrophone() {
+
+    try {
+
+        microphoneStream = await navigator.mediaDevices.getUserMedia({
+            audio: true
+        });
+
+        setStatus("micStatus", "Enabled", true);
+
+        microphoneStream.getAudioTracks().forEach(track => {
+
+            track.addEventListener("ended", function () {
+
+                setStatus("micStatus", "Disconnected", false);
+
+                if (monitoringStarted && !submitted) {
+                    reportViolation("Microphone disconnected");
+                }
+            });
+
+        });
+
+    } catch (error) {
+
+        setStatus("micStatus", "Permission denied", false);
+
+        document.getElementById("permissionMessage").textContent =
+            "Please allow microphone access in your browser.";
+
+    }
+}
+
+
+/* ---------------------------------------
+   SCREEN SHARING
+--------------------------------------- */
+
+async function requestScreen() {
+
+    try {
+
+        if (!navigator.mediaDevices.getDisplayMedia) {
+            throw new Error("Screen sharing is not supported.");
+        }
+
+        screenStream = await navigator.mediaDevices.getDisplayMedia({
+            video: true
+        });
+
+        setStatus("screenStatus", "Enabled", true);
+
+        screenStream.getVideoTracks().forEach(track => {
+
+            track.addEventListener("ended", function () {
+
+                setStatus("screenStatus", "Stopped", false);
+
+                if (monitoringStarted && !submitted) {
+                    reportViolation("Screen sharing stopped");
+                }
+            });
+
+        });
+
+    } catch (error) {
+
+        setStatus("screenStatus", "Not enabled", false);
+
+        document.getElementById("permissionMessage").textContent =
+            "Please enable screen sharing to continue.";
+
+    }
+}
+
+
+/* ---------------------------------------
+   START EXAM
+--------------------------------------- */
+
+async function beginExam() {
+
+    if (!document.getElementById("consentCheckbox").checked) {
+        alert("Please provide your consent first.");
+        return;
+    }
+
+    if (!cameraStream || !microphoneStream || !screenStream) {
+        alert("Please enable camera, microphone and screen sharing.");
+        return;
+    }
+
+    if (examPaused) {
+
+        const resumed = await resumeOnServer();
+
+        if (!resumed) {
+            return;
+        }
+    }
+
+    document.getElementById("permissionScreen").style.display = "none";
+
+    examStarted = true;
+    examPaused = false;
+
+    startTimer();
+
+    if (!monitoringStarted) {
+
+        monitoringStarted = true;
+        startMonitoring();
+    }
+}
+
+
+/* ---------------------------------------
+   COLLECT ANSWERS
+--------------------------------------- */
+
+function collectAnswers() {
+
+    const answers = {};
+
+    document.querySelectorAll(
+        "#examForm input[type=radio]:checked"
+    ).forEach(function (input) {
+
+        answers[input.name] = input.value;
+
+    });
+
+    return answers;
+}
+
+
+/* ---------------------------------------
+   WARNING POPUP
+--------------------------------------- */
+
+function showWarning(reason) {
+
+    const overlay = document.getElementById("warningOverlay");
+
+    document.getElementById("warningNumber").textContent =
+        "Warning " + warningCount + " of " + MAX_WARNINGS;
+
+    document.getElementById("warningReason").textContent = reason;
+
+    document.getElementById("warningError").style.display = "none";
+
+    if (warningCount >= MAX_WARNINGS) {
+
+        document.getElementById("warningInstruction").textContent =
+            "Your examination has been terminated.";
+
+        document.getElementById("resumeButton").style.display = "none";
+
+    } else {
+
+        document.getElementById("warningInstruction").textContent =
+            "Your examination is paused. Acknowledge this warning to resume.";
+
+        document.getElementById("resumeButton").style.display = "inline-block";
+    }
+
+    overlay.style.display = "flex";
+}
+
+
+/* ---------------------------------------
+   REPORT VIOLATION TO FLASK
+--------------------------------------- */
+
+async function reportViolation(reason) {
+
+    if (submitted || reportingViolation || !examStarted || examPaused) {
+        return;
+    }
+
+    reportingViolation = true;
+    examPaused = true;
+
+    stopTimer();
+
+    document.getElementById("resumeButton").disabled = true;
+
+    try {
+
+        const response = await fetch(VIOLATION_URL, {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+
+                attempt_id: ATTEMPT_ID,
+                reason: reason,
+                answers: collectAnswers()
+
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Unable to record warning.");
+        }
+
+        warningCount = Number(data.warning_count);
+
+        if (data.terminated || warningCount >= MAX_WARNINGS) {
+
+            submitted = true;
+            examPaused = true;
+
+            stopTimer();
+
+            sessionStorage.removeItem(TIMER_KEY);
+
+            showWarning(reason);
+
+            document.getElementById("warningInstruction").textContent =
+                "Third warning received. Your examination has been submitted.";
+
+            setTimeout(function () {
+                window.location.href = RESULT_URL;
+            }, 2500);
+
+            return;
+        }
+
+        showWarning(reason);
+
+    } catch (error) {
+
+        examPaused = true;
+
+        const warningError = document.getElementById("warningError");
+
+        warningError.textContent =
+            "Unable to confirm the warning with the server. " +
+            "Please contact your examination coordinator.";
+
+        warningError.style.display = "block";
+
+        document.getElementById("warningOverlay").style.display = "flex";
+
+        console.error(error);
+
+    } finally {
+
+        reportingViolation = false;
+
+        if (!submitted) {
+            document.getElementById("resumeButton").disabled = false;
+        }
+    }
+}
+
+
+/* ---------------------------------------
+   RESUME EXAM ON SERVER
+--------------------------------------- */
+
+async function resumeOnServer() {
+
+    try {
+
+        const response = await fetch(RESUME_URL, {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                attempt_id: ATTEMPT_ID
+            })
+
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Unable to resume examination.");
+        }
+
+        return true;
+
+    } catch (error) {
+
+        alert(
+            "The examination could not be resumed. " +
+            "Please contact your coordinator."
+        );
+
+        console.error(error);
+
+        return false;
+    }
+}
+
+
+/* ---------------------------------------
+   ACKNOWLEDGE WARNING
+--------------------------------------- */
+
+async function acknowledgeWarning() {
+
+    if (submitted || reportingViolation) {
+        return;
+    }
+
+    const cameraReady =
+        cameraStream &&
+        cameraStream.getVideoTracks().some(
+            track => track.readyState === "live"
+        );
+
+    const micReady =
+        microphoneStream &&
+        microphoneStream.getAudioTracks().some(
+            track => track.readyState === "live"
+        );
+
+    const screenReady =
+        screenStream &&
+        screenStream.getVideoTracks().some(
+            track => track.readyState === "live"
+        );
+
+    if (!cameraReady || !micReady || !screenReady) {
+
+        document.getElementById("warningOverlay").style.display = "none";
+
+        document.getElementById("permissionScreen").style.display = "flex";
+
+        document.getElementById("permissionMessage").textContent =
+            "Please enable all three permissions again before resuming.";
+
+        setStatus(
+            "cameraStatus",
+            cameraReady ? "Enabled" : "Not enabled",
+            cameraReady
+        );
+
+        setStatus(
+            "micStatus",
+            micReady ? "Enabled" : "Not enabled",
+            micReady
+        );
+
+        setStatus(
+            "screenStatus",
+            screenReady ? "Enabled" : "Not enabled",
+            screenReady
+        );
+
+        return;
+    }
+
+    document.getElementById("resumeButton").disabled = true;
+
+    const resumed = await resumeOnServer();
+
+    if (!resumed) {
+
+        document.getElementById("resumeButton").disabled = false;
+
+        return;
+    }
+
+    examPaused = false;
+
+    document.getElementById("warningOverlay").style.display = "none";
+
+    startTimer();
+
+    document.getElementById("resumeButton").disabled = false;
+}
+
+
+/* ---------------------------------------
+   MEDIAPIPE FACE DETECTION
+--------------------------------------- */
+
+async function initializeFaceDetection() {
+
+    try {
+
+        const vision = await import(
+            "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14"
+        );
+
+        const files = await vision.FilesetResolver.forVisionTasks(
+            "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+        );
+
+        faceDetector = await vision.FaceDetector.createFromOptions(files, {
+
+            baseOptions: {
+
+                modelAssetPath:
+                    "https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite"
+
+            },
+
+            runningMode: "VIDEO",
+            minDetectionConfidence: 0.6
+
+        });
+
+    } catch (error) {
+
+        console.error("Face detection could not start:", error);
+
+        document.getElementById("permissionMessage").textContent =
+            "Face detection could not load. Check your internet connection.";
+
+    }
+}
+
+
+async function checkFace() {
+
+    if (!monitoringStarted || examPaused || submitted || !faceDetector) {
+        return;
+    }
+
+    const video = document.getElementById("cameraPreview");
+
+    if (!video || video.readyState < 2) {
+        return;
+    }
+
+    try {
+
+        const result = faceDetector.detectForVideo(
+            video,
+            performance.now()
+        );
+
+        const count = result.detections.length;
+        const now = Date.now();
+
+        if (count === 0) {
+
+            multipleFacesSince = null;
+
+            if (noFaceSince === null) {
+                noFaceSince = now;
+            }
+
+            if (now - noFaceSince >= 5000) {
+
+                noFaceSince = null;
+
+                await reportViolation(
+                    "Face not detected for several seconds"
+                );
+            }
+
+        } else if (count > 1) {
+
+            noFaceSince = null;
+
+            if (multipleFacesSince === null) {
+                multipleFacesSince = now;
+            }
+
+            if (now - multipleFacesSince >= 3000) {
+
+                multipleFacesSince = null;
+
+                await reportViolation("Multiple faces detected");
+            }
+
+        } else {
+
+            noFaceSince = null;
+            multipleFacesSince = null;
+
+        }
+
+    } catch (error) {
+
+        console.error("Face detection error:", error);
+
+    }
+}
+
+
+/* ---------------------------------------
+   START MONITORING
+--------------------------------------- */
+
+async function startMonitoring() {
+
+    await initializeFaceDetection();
+
+    if (faceDetector && !faceCheckInterval) {
+        faceCheckInterval = setInterval(checkFace, 1000);
+    }
+}
+
+
+/* ---------------------------------------
+   TAB SWITCH DETECTION
+--------------------------------------- */
+
+document.addEventListener("visibilitychange", function () {
+
+    if (
+        document.hidden &&
+        monitoringStarted &&
+        !examPaused &&
+        !submitted
+    ) {
+
+        reportViolation("Browser tab switched or examination page hidden");
+
+    }
+
+});
+
+
+/* ---------------------------------------
+   PROGRESS BAR
+--------------------------------------- */
+
+function updateProgress() {
+
+    const answered = document.querySelectorAll(
+        "#examForm input[type=radio]:checked"
+    ).length;
+
+    const percentage = (answered / TOTAL_QUESTIONS) * 100;
+
+    document.getElementById("progressBar").style.width =
+        Math.min(percentage, 100) + "%";
+
+    document.getElementById("progressText").textContent =
+        answered + " of " + TOTAL_QUESTIONS + " questions answered";
+}
+
+
+/* ---------------------------------------
+   AUTOMATIC SUBMISSION
+--------------------------------------- */
+
+function submitExamAutomatically() {
+
+    if (submitted || examPaused) {
+        return;
+    }
+
+    submitted = true;
+
+    stopTimer();
+
+    sessionStorage.removeItem(TIMER_KEY);
+
+    alert("Time is over. Your examination will be submitted.");
+
+    HTMLFormElement.prototype.submit.call(
+        document.getElementById("examForm")
+    );
+}
+
+
+/* ---------------------------------------
+   MANUAL SUBMISSION
+--------------------------------------- */
+
+document.getElementById("examForm").addEventListener(
+    "submit",
+    function (event) {
+
+        if (!examStarted || examPaused || submitted) {
+
+            event.preventDefault();
+
+            return;
+        }
+
+        const confirmed = confirm(
+            "Are you sure you want to submit your examination?"
+        );
+
+        if (!confirmed) {
+
+            event.preventDefault();
+
+            return;
+        }
+
+        submitted = true;
+
+        stopTimer();
+
+        sessionStorage.removeItem(TIMER_KEY);
+
+    }
+);
+
+
+/* ---------------------------------------
+   INITIALIZE PAGE
+--------------------------------------- */
+
+loadTimer();
+
+updateProgress();
+
+if (INITIALLY_PAUSED) {
+
+    examPaused = true;
+
+    showWarning(
+        "Your previous examination warning is awaiting acknowledgement."
+    );
+
+} else {
+
+    examPaused = false;
+
+}
+
+</script>
+
+</body>
+</html>

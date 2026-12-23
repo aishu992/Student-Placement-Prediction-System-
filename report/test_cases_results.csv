@@ -1,0 +1,21 @@
+Test ID,Module,Input / action,Expected result,Actual result / Pass-Fail
+1,Register,Valid registration,Account created,Pass
+2,Register,Duplicate e-mail,Error shown,Pass
+3,Register,Invalid e-mail / short password,Error shown,Pass
+4,Login,Correct login,Opens details page,Pass
+5,Login,Wrong password,Refused,Pass
+6,Access,Student opens /dashboard,"Redirected, no table",Pass
+7,Access,Anonymous opens /profile,Redirected to login,Pass
+8,Form,CGPA = 15,Error shown,Pass
+9,Form,Aptitude = -5,Error shown,Pass
+10,Form,Empty form,Errors shown,Pass
+11,Form,Valid strong profile saved,Result page opens,Pass
+12,Predict,Strong student result,Ready,Pass
+13,Predict,Weak student (3 backlogs),At-Risk,Pass
+14,Advice,Every profile gets advice,>=1 advice message,Pass
+15,What-if,Change values,New chance shown,Pass
+16,History,Open My History,Past prediction listed,Pass
+17,Dashboard,Coordinator dashboard,Student listed,Pass
+18,Dashboard,Filter At-Risk,Strong student hidden,Pass
+19,Batch,50-row sample CSV,Table + charts shown,Pass
+20,Batch,CSV missing columns,Error shown,Pass

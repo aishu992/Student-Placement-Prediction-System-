@@ -1,0 +1,948 @@
+{% extends "base.html" %}
+
+{% block title %}Batch Analysis · Placement Prediction{% endblock %}
+{% block page_heading %}Batch Placement Analysis{% endblock %}
+
+{% block content %}
+
+<style>
+.bt {
+    --b-ink: #14123a;
+    --b-ink2: #221f5c;
+    --b-violet: #6a4cff;
+    --b-pink: #ff5c8a;
+    --b-teal: #12c2a4;
+    --b-amber: #ffb02e;
+    --b-red: #e0345c;
+    --b-text: #25234d;
+    --b-muted: #6f6c96;
+    --b-track: #ebe8fb;
+}
+
+/* ---------- Hero ---------- */
+
+.bt .bt-hero {
+    --mx: 75%;
+    --my: 30%;
+    position: relative;
+    overflow: hidden;
+    border-radius: 28px;
+    padding: 40px 38px;
+    margin-bottom: 22px;
+    color: #fff;
+    background:
+        radial-gradient(circle at 12% 20%, rgba(106,76,255,.55), transparent 45%),
+        radial-gradient(circle at 92% 85%, rgba(255,92,138,.4), transparent 45%),
+        var(--b-ink);
+}
+
+.bt .bt-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(380px circle at var(--mx) var(--my), rgba(255,255,255,.13), transparent 60%);
+    pointer-events: none;
+}
+
+.bt .bt-hero > * { position: relative; }
+
+.bt .page-kicker {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    padding: 7px 15px;
+    border-radius: 30px;
+    background: rgba(255,255,255,.14);
+    border: 1px solid rgba(255,255,255,.25);
+    color: #e3dfff;
+    margin-bottom: 16px;
+}
+
+.bt .page-title {
+    margin: 0 0 10px;
+    font-size: clamp(28px, 5vw, 46px);
+    font-weight: 800;
+    letter-spacing: -.02em;
+    line-height: 1.1;
+    color: #fff;
+}
+
+.bt .page-subtitle { margin: 0; max-width: 620px; color: #cbc7f5; font-size: 17px; line-height: 1.65; }
+
+/* ---------- Cards ---------- */
+
+.bt .card-x {
+    background: #fff;
+    border-radius: 24px;
+    padding: 28px;
+    margin-bottom: 24px;
+    box-shadow: 0 10px 34px rgba(20,18,58,.08);
+}
+
+.bt .card-head { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; flex-wrap: wrap; }
+
+.bt .ico {
+    width: 50px;
+    height: 50px;
+    border-radius: 15px;
+    background: #e6e1ff;
+    color: #5b3df0;
+    display: grid;
+    place-items: center;
+    font-size: 24px;
+    flex-shrink: 0;
+}
+
+.bt .card-head .grow { flex: 1; min-width: 200px; }
+.bt .card-head b { display: block; font-size: 20px; color: var(--b-ink); }
+.bt .card-head span.sub { font-size: 14px; color: var(--b-muted); }
+
+/* ---------- Upload zone ---------- */
+
+.bt .upload-row { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: stretch; }
+
+.bt .dropzone {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 22px 24px;
+    border: 2px dashed #c9c2f5;
+    border-radius: 20px;
+    background: #faf9ff;
+    transition: border-color .2s, background .2s;
+}
+
+.bt .dropzone.drag, .bt .dropzone:hover { border-color: var(--b-violet); background: #f1eeff; }
+.bt .dropzone:focus-within { border-color: var(--b-violet); box-shadow: 0 0 0 4px rgba(106,76,255,.15); }
+.bt .dropzone.has-file { border-style: solid; border-color: #7be3cf; background: #f4fdfa; }
+
+.bt .dropzone input[type="file"] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.bt .dz-ico {
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+    background: #e6e1ff;
+    color: #5b3df0;
+    display: grid;
+    place-items: center;
+    font-size: 26px;
+    flex-shrink: 0;
+}
+.bt .dropzone.has-file .dz-ico { background: #d8f7ee; color: #0b7d68; }
+
+.bt .dz-text b { display: block; font-size: 16px; color: var(--b-ink); word-break: break-all; }
+.bt .dz-text span { font-size: 13px; color: var(--b-muted); }
+
+.bt .upload-msg { margin: 10px 0 0; font-size: 14px; font-weight: 600; color: var(--b-red); min-height: 20px; }
+
+.bt .go-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 0 32px;
+    border: none;
+    border-radius: 18px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    color: #fff;
+    cursor: pointer;
+    background: linear-gradient(120deg, var(--b-violet), var(--b-pink));
+    transition: transform .2s, box-shadow .2s, opacity .2s;
+}
+.bt .go-btn:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(255,92,138,.35); }
+.bt .go-btn:focus-visible { outline: 3px solid var(--b-ink); outline-offset: 3px; }
+.bt .go-btn:disabled { opacity: .75; cursor: wait; }
+
+.bt .spinner {
+    display: none;
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    border: 3px solid rgba(255,255,255,.4);
+    border-top-color: #fff;
+    animation: btspin .8s linear infinite;
+}
+.bt .go-btn.loading .spinner { display: inline-block; }
+.bt .go-btn.loading .btn-ico { display: none; }
+@keyframes btspin { to { transform: rotate(360deg); } }
+
+/* ---------- Summary ---------- */
+
+.bt .summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+
+.bt .stat {
+    --c: var(--b-violet);
+    padding: 20px;
+    border-radius: 20px;
+    background: #faf9ff;
+    border: 2px solid var(--b-track);
+    transition: transform .2s, border-color .2s, box-shadow .2s;
+}
+.bt .stat.ready { --c: var(--b-teal); }
+.bt .stat.needs { --c: var(--b-amber); }
+.bt .stat.risk { --c: var(--b-red); }
+.bt .stat:hover { transform: translateY(-4px); border-color: var(--c); box-shadow: 0 14px 30px rgba(20,18,58,.1); }
+
+.bt .stat .top { display: flex; align-items: center; gap: 12px; }
+.bt .stat .s-ico {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+    color: #fff;
+    background: var(--c);
+    flex-shrink: 0;
+}
+.bt .stat strong { font-size: 34px; font-weight: 800; line-height: 1; color: var(--b-ink); }
+.bt .stat span.lbl { display: block; margin-top: 10px; font-size: 14px; font-weight: 700; color: var(--b-muted); }
+
+.bt .split { margin-top: 20px; }
+.bt .split-bar { display: flex; height: 16px; border-radius: 20px; overflow: hidden; background: var(--b-track); gap: 3px; }
+.bt .split-bar span { display: block; height: 100%; width: 0; transition: width 1.3s cubic-bezier(.2,.8,.2,1); }
+.bt .split-bar .s-ready { background: var(--b-teal); }
+.bt .split-bar .s-needs { background: var(--b-amber); }
+.bt .split-bar .s-risk { background: var(--b-red); }
+.bt .split-note { margin: 8px 0 0; font-size: 13px; color: var(--b-muted); }
+
+/* ---------- Charts ---------- */
+
+.bt .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
+.bt .charts .card-x { margin-bottom: 0; }
+.bt .chart-box { position: relative; height: 290px; }
+
+/* ---------- Results toolbar ---------- */
+
+.bt .dl-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 22px;
+    border-radius: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    color: var(--b-ink);
+    border: 2px solid var(--b-track);
+    background: #fff;
+    transition: border-color .2s, background .2s, transform .2s;
+}
+.bt .dl-btn:hover { border-color: var(--b-violet); background: #f6f4ff; transform: translateY(-2px); color: var(--b-ink); }
+.bt .dl-btn:focus-visible { outline: 3px solid var(--b-pink); outline-offset: 3px; }
+
+.bt .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+
+.bt .filter-btn {
+    --c: var(--b-violet);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 2px solid var(--b-track);
+    background: #fff;
+    color: var(--b-muted);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 9px 16px;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: background .2s, color .2s, border-color .2s;
+}
+.bt .filter-btn[data-filter="Ready"] { --c: var(--b-teal); }
+.bt .filter-btn[data-filter="Needs Improvement"] { --c: var(--b-amber); }
+.bt .filter-btn[data-filter="At-Risk"] { --c: var(--b-red); }
+.bt .filter-btn:hover { border-color: var(--c); color: var(--b-ink); }
+.bt .filter-btn:focus-visible { outline: 3px solid var(--b-pink); outline-offset: 2px; }
+.bt .filter-btn[aria-pressed="true"] { background: var(--c); border-color: var(--c); color: #fff; }
+.bt .filter-btn[data-filter="Needs Improvement"][aria-pressed="true"] { color: var(--b-ink); }
+.bt .filter-btn .fcount {
+    min-width: 24px;
+    padding: 1px 8px;
+    border-radius: 20px;
+    font-size: 12px;
+    text-align: center;
+    background: rgba(106,76,255,.12);
+}
+.bt .filter-btn[aria-pressed="true"] .fcount { background: rgba(255,255,255,.28); }
+
+.bt .tools { display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; margin-bottom: 14px; }
+
+.bt .search-wrap { position: relative; }
+.bt .search-wrap i { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #9b97c4; pointer-events: none; }
+.bt .search-wrap input { padding-left: 44px; }
+
+.bt .tools input, .bt .tools select {
+    width: 100%;
+    min-height: 52px;
+    padding: 10px 16px;
+    border: 2px solid var(--b-track);
+    border-radius: 14px;
+    background-color: #faf9ff;
+    font-family: inherit;
+    font-size: 15px;
+    color: var(--b-ink);
+    transition: border-color .2s, box-shadow .2s, background-color .2s;
+}
+.bt .tools input:focus, .bt .tools select:focus {
+    outline: none;
+    border-color: var(--b-violet);
+    background-color: #fff;
+    box-shadow: 0 0 0 4px rgba(106,76,255,.15);
+}
+
+.bt .count-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; font-size: 14px; color: var(--b-muted); }
+.bt .count-row strong { color: var(--b-ink); }
+
+.bt .reset-btn {
+    border: 2px solid var(--b-track);
+    background: #fff;
+    color: var(--b-muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 7px 16px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: border-color .2s, color .2s;
+}
+.bt .reset-btn:hover { border-color: var(--b-violet); color: var(--b-ink); }
+.bt .reset-btn:focus-visible { outline: 3px solid var(--b-pink); outline-offset: 2px; }
+
+/* ---------- Table ---------- */
+
+.bt .table-wrap { overflow-x: auto; }
+.bt table { width: 100%; border-collapse: separate; border-spacing: 0 8px; margin: 0; }
+.bt thead th { border: none; background: transparent; padding: 6px 16px; font-size: 13px; font-weight: 700; color: var(--b-muted); white-space: nowrap; }
+
+.bt tbody tr.student-row td { background: #faf9ff; border: none; padding: 15px 16px; vertical-align: middle; color: var(--b-text); }
+.bt tbody tr.student-row td:first-child { border-radius: 14px 0 0 14px; font-weight: 700; color: var(--b-ink); }
+.bt tbody tr.student-row td:last-child { border-radius: 0 14px 14px 0; }
+.bt tbody tr.student-row:hover td { background: #f1eeff; }
+
+.bt .chance { min-width: 170px; }
+.bt .chance b { font-size: 18px; color: var(--b-ink); }
+.bt .mini-track { height: 8px; background: var(--b-track); border-radius: 20px; overflow: hidden; margin-top: 6px; }
+.bt .mini-fill { height: 100%; width: 0; border-radius: 20px; background: linear-gradient(90deg, var(--b-violet), var(--b-pink)); transition: width 1s ease; }
+
+.bt .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 14px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 700;
+    background: #fff0cf;
+    color: #946200;
+    white-space: nowrap;
+}
+.bt .status-pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.bt .status-pill.ready { background: #d8f7ee; color: #0b7d68; }
+.bt .status-pill.risk { background: #ffe1e8; color: #b3294f; }
+
+.bt .gap-chip {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    background: #ece8ff;
+    color: #4a34c9;
+}
+
+.bt #noResults td { text-align: center; padding: 34px 16px; color: var(--b-muted); background: #faf9ff; border-radius: 14px; }
+
+/* ---------- Empty state (before upload) ---------- */
+
+.bt .hint {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 20px 22px;
+    border-radius: 20px;
+    background: #eef4ff;
+    color: #2f4a8a;
+    line-height: 1.6;
+    font-size: 15px;
+}
+.bt .hint i { font-size: 24px; margin-top: 1px; }
+.bt .hint b { display: block; color: var(--b-ink); margin-bottom: 2px; }
+
+/* Scroll reveal (only when JS is running) */
+.bt.bt-js .reveal { opacity: 0; transform: translateY(22px); transition: opacity .6s ease, transform .6s ease; }
+.bt.bt-js .reveal.in { opacity: 1; transform: none; }
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 960px) {
+    .bt .summary { grid-template-columns: repeat(2, 1fr); }
+    .bt .charts { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 720px) {
+    .bt .bt-hero { padding: 30px 20px; border-radius: 22px; }
+    .bt .card-x { padding: 22px 16px; border-radius: 20px; }
+    .bt .upload-row { grid-template-columns: 1fr; }
+    .bt .go-btn { height: 56px; }
+    .bt .tools { grid-template-columns: 1fr; }
+
+    .bt table, .bt tbody, .bt tr, .bt td { display: block; width: 100%; }
+    .bt thead { display: none; }
+    .bt tbody tr.student-row { background: #faf9ff; border-radius: 18px; padding: 12px 16px; margin-bottom: 12px; }
+    .bt tbody tr.student-row td { background: transparent !important; padding: 6px 0; border-radius: 0 !important; }
+    .bt tbody tr.student-row td::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--b-muted);
+        margin-bottom: 3px;
+    }
+    .bt #noResults td::before { display: none; }
+}
+
+@media (max-width: 420px) {
+    .bt .summary { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bt .split-bar span, .bt .mini-fill, .bt .stat { transition: none; }
+    .bt.bt-js .reveal { opacity: 1; transform: none; transition: none; }
+    .bt .spinner { animation: none; }
+}
+</style>
+
+<div class="bt" id="bt">
+
+    <!-- Hero -->
+    <div class="bt-hero" id="btHero">
+        <div class="page-kicker">COORDINATOR WORKSPACE</div>
+        <h1 class="page-title">Batch Analysis</h1>
+        <p class="page-subtitle">Analyse student placement readiness and identify students who need support.</p>
+    </div>
+
+    <!-- Upload -->
+    <div class="card-x reveal">
+        <div class="card-head">
+            <div class="ico"><i class="bi bi-cloud-upload"></i></div>
+            <div class="grow">
+                <b>Upload student dataset</b>
+                <span class="sub">Drop a CSV file here or click to browse.</span>
+            </div>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data" id="btForm">
+            <div class="upload-row">
+                <div class="dropzone" id="btDrop">
+                    <input type="file" name="file" id="btFile" accept=".csv" required aria-label="Choose CSV file">
+                    <div class="dz-ico"><i class="bi bi-file-earmark-spreadsheet" id="btDzIcon"></i></div>
+                    <div class="dz-text">
+                        <b id="btFileName">Choose CSV file</b>
+                        <span id="btFileHint">Only .csv files are accepted</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="go-btn" id="btGo">
+                    <span class="spinner" aria-hidden="true"></span>
+                    <i class="bi bi-cloud-upload btn-ico"></i>
+                    <span id="btGoText">Analyse Batch</span>
+                </button>
+            </div>
+            <p class="upload-msg" id="btMsg" role="alert"></p>
+        </form>
+    </div>
+
+    {% if not results %}
+    <div class="hint reveal">
+        <i class="bi bi-lightbulb"></i>
+        <div>
+            <b>Your results will appear here</b>
+            Upload a student dataset to see a readiness summary, charts of the most common focus areas, and a searchable list of every student.
+        </div>
+    </div>
+    {% endif %}
+
+    {% if results %}
+
+    <!-- Summary -->
+    <div class="card-x reveal" id="btSummary"
+         data-ready="{{ bands.get('Ready', 0) }}"
+         data-needs="{{ bands.get('Needs Improvement', 0) }}"
+         data-risk="{{ bands.get('At-Risk', 0) }}"
+         data-total="{{ results|length }}">
+
+        <div class="card-head">
+            <div class="ico"><i class="bi bi-clipboard-data"></i></div>
+            <div class="grow">
+                <b>Batch Summary</b>
+                <span class="sub">How this group of students is doing overall</span>
+            </div>
+        </div>
+
+        <div class="summary">
+            <div class="stat">
+                <div class="top"><div class="s-ico"><i class="bi bi-people"></i></div><strong class="count" data-target="{{ results|length }}">0</strong></div>
+                <span class="lbl">Total Students</span>
+            </div>
+            <div class="stat ready">
+                <div class="top"><div class="s-ico"><i class="bi bi-check-circle"></i></div><strong class="count" data-target="{{ bands.get('Ready', 0) }}">0</strong></div>
+                <span class="lbl">Ready</span>
+            </div>
+            <div class="stat needs">
+                <div class="top"><div class="s-ico"><i class="bi bi-exclamation-circle"></i></div><strong class="count" data-target="{{ bands.get('Needs Improvement', 0) }}">0</strong></div>
+                <span class="lbl">Needs Improvement</span>
+            </div>
+            <div class="stat risk">
+                <div class="top"><div class="s-ico"><i class="bi bi-exclamation-triangle"></i></div><strong class="count" data-target="{{ bands.get('At-Risk', 0) }}">0</strong></div>
+                <span class="lbl">At-Risk</span>
+            </div>
+        </div>
+
+        <div class="split">
+            <div class="split-bar" aria-hidden="true">
+                <span class="s-ready" id="splitReady"></span>
+                <span class="s-needs" id="splitNeeds"></span>
+                <span class="s-risk" id="splitRisk"></span>
+            </div>
+            <p class="split-note" id="splitNote"></p>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts">
+        <div class="card-x reveal">
+            <div class="card-head">
+                <div class="ico"><i class="bi bi-pie-chart"></i></div>
+                <div class="grow"><b>Readiness Distribution</b><span class="sub">Share of students in each band</span></div>
+            </div>
+            <div class="chart-box"><canvas id="bandChart"></canvas></div>
+        </div>
+
+        <div class="card-x reveal">
+            <div class="card-head">
+                <div class="ico"><i class="bi bi-bar-chart-line"></i></div>
+                <div class="grow"><b>Common Focus Areas</b><span class="sub">What most students need to work on</span></div>
+            </div>
+            <div class="chart-box"><canvas id="gapChart"></canvas></div>
+        </div>
+    </div>
+
+    <!-- Student results -->
+    <div class="card-x reveal">
+
+        <div class="card-head">
+            <div class="ico"><i class="bi bi-table"></i></div>
+            <div class="grow"><b>Student-wise Results</b><span class="sub">Filter, search and sort every student in the batch</span></div>
+            <a href="{{ url_for('batch_download') }}" class="dl-btn">
+                <i class="bi bi-download"></i> Download CSV
+            </a>
+        </div>
+
+        <!-- Filter buttons -->
+        <div class="filters" id="filterButtons" role="group" aria-label="Filter by readiness">
+            <button type="button" class="filter-btn active" data-filter="All" aria-pressed="true">
+                All Students <span class="fcount" data-count="All">0</span>
+            </button>
+            <button type="button" class="filter-btn" data-filter="Ready" aria-pressed="false">
+                <i class="bi bi-check-circle"></i> Ready <span class="fcount" data-count="Ready">0</span>
+            </button>
+            <button type="button" class="filter-btn" data-filter="Needs Improvement" aria-pressed="false">
+                <i class="bi bi-exclamation-circle"></i> Needs Improvement <span class="fcount" data-count="Needs Improvement">0</span>
+            </button>
+            <button type="button" class="filter-btn" data-filter="At-Risk" aria-pressed="false">
+                <i class="bi bi-exclamation-triangle"></i> At-Risk <span class="fcount" data-count="At-Risk">0</span>
+            </button>
+        </div>
+
+        <!-- Search and sorting -->
+        <div class="tools">
+            <div class="search-wrap">
+                <i class="bi bi-search"></i>
+                <input type="text" id="studentSearch" placeholder="Search student number or focus area..." aria-label="Search students">
+            </div>
+
+            <select id="sortStudents" aria-label="Sort students">
+                <option value="default">Default order</option>
+                <option value="high">Highest placement chance</option>
+                <option value="low">Lowest placement chance</option>
+            </select>
+        </div>
+
+        <div class="count-row">
+            <span>Showing <strong id="visibleCount">{{ results|length }}</strong> of {{ results|length }} students</span>
+            <button type="button" id="resetFilters" class="reset-btn">Reset filters</button>
+        </div>
+
+        <!-- Table -->
+        <div class="table-wrap">
+            <table id="studentTable">
+                <thead>
+                    <tr>
+                        <th>Student No.</th>
+                        <th>Placement Chance</th>
+                        <th>Readiness</th>
+                        <th>Top Focus Area</th>
+                    </tr>
+                </thead>
+
+                <tbody id="studentTableBody">
+
+                    {% for r in results %}
+                    <tr class="student-row"
+                        data-band="{{ r.band }}"
+                        data-probability="{{ r.probability }}">
+
+                        <td data-label="Student No.">{{ r.row }}</td>
+
+                        <td class="chance" data-label="Placement Chance">
+                            <b>{{ r.probability }}%</b>
+                            <div class="mini-track"><div class="mini-fill" data-width="{{ r.probability }}"></div></div>
+                        </td>
+
+                        <td data-label="Readiness">
+                            <span class="status-pill {{ 'ready' if r.band == 'Ready' else ('risk' if r.band == 'At-Risk' else '') }}">{{ r.band }}</span>
+                        </td>
+
+                        <td data-label="Top Focus Area">
+                            {% if r.top_gap %}<span class="gap-chip">{{ r.top_gap }}</span>{% else %}<span class="text-muted">None</span>{% endif %}
+                        </td>
+
+                    </tr>
+                    {% endfor %}
+
+                    <tr id="noResults" style="display:none">
+                        <td colspan="4">No students found matching your filters.</td>
+                    </tr>
+
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+<script>
+(function () {
+    var root = document.getElementById("bt");
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    /* Enable reveal animations only when JavaScript is running */
+    root.classList.add("bt-js");
+
+    /* Spotlight on hero */
+    var hero = document.getElementById("btHero");
+    hero.addEventListener("pointermove", function (e) {
+        var r = hero.getBoundingClientRect();
+        hero.style.setProperty("--mx", (e.clientX - r.left) + "px");
+        hero.style.setProperty("--my", (e.clientY - r.top) + "px");
+    });
+
+    /* Scroll reveal */
+    var items = root.querySelectorAll(".reveal");
+    if ("IntersectionObserver" in window && !reduce) {
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) {
+                if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+            });
+        }, { threshold: 0.1 });
+        items.forEach(function (el) { io.observe(el); });
+    } else {
+        items.forEach(function (el) { el.classList.add("in"); });
+    }
+
+    /* ---- Upload zone ---- */
+    var drop = document.getElementById("btDrop");
+    var file = document.getElementById("btFile");
+    var fileName = document.getElementById("btFileName");
+    var fileHint = document.getElementById("btFileHint");
+    var dzIcon = document.getElementById("btDzIcon");
+    var msg = document.getElementById("btMsg");
+    var form = document.getElementById("btForm");
+    var go = document.getElementById("btGo");
+    var goText = document.getElementById("btGoText");
+
+    function resetFile() {
+        file.value = "";
+        drop.classList.remove("has-file");
+        dzIcon.className = "bi bi-file-earmark-spreadsheet";
+        fileName.textContent = "Choose CSV file";
+        fileHint.textContent = "Only .csv files are accepted";
+    }
+
+    file.addEventListener("change", function () {
+        msg.textContent = "";
+        var f = file.files && file.files[0];
+        if (!f) { resetFile(); return; }
+
+        if (!/\.csv$/i.test(f.name)) {
+            resetFile();
+            msg.textContent = "Please choose a .csv file.";
+            return;
+        }
+
+        drop.classList.add("has-file");
+        dzIcon.className = "bi bi-check2-circle";
+        fileName.textContent = f.name;
+        fileHint.textContent = (f.size / 1024).toFixed(1) + " KB · ready to analyse";
+    });
+
+    ["dragenter", "dragover"].forEach(function (ev) {
+        drop.addEventListener(ev, function () { drop.classList.add("drag"); });
+    });
+    ["dragleave", "drop"].forEach(function (ev) {
+        drop.addEventListener(ev, function () { drop.classList.remove("drag"); });
+    });
+
+    form.addEventListener("submit", function () {
+        go.disabled = true;
+        go.classList.add("loading");
+        goText.textContent = "Analysing...";
+    });
+
+    window.addEventListener("pageshow", function (e) {
+        if (e.persisted) {
+            go.disabled = false;
+            go.classList.remove("loading");
+            goText.textContent = "Analyse Batch";
+        }
+    });
+})();
+</script>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+{% if results %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+<script id="batch-chart-data" type="application/json">{{ {'bandLabels': bands.keys()|list, 'bandValues': bands.values()|list, 'gapLabels': gaps.keys()|list, 'gapValues': gaps.values()|list}|tojson }}</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* ---------- Summary: count up + split bar ---------- */
+
+    document.querySelectorAll('#bt .count').forEach(function (el) {
+        var target = Number(el.getAttribute('data-target')) || 0;
+        var duration = reduce ? 1 : 1200;
+        var start = performance.now();
+
+        function tick(now) {
+            var p = Math.min((now - start) / duration, 1);
+            var eased = 1 - Math.pow(1 - p, 3);
+            el.textContent = Math.round(target * eased);
+            if (p < 1) { requestAnimationFrame(tick); }
+        }
+        requestAnimationFrame(tick);
+    });
+
+    var sum = document.getElementById('btSummary');
+    var nReady = Number(sum.dataset.ready) || 0;
+    var nNeeds = Number(sum.dataset.needs) || 0;
+    var nRisk = Number(sum.dataset.risk) || 0;
+    var nTotal = Number(sum.dataset.total) || 0;
+
+    function pct(n) { return nTotal ? (n / nTotal) * 100 : 0; }
+
+    setTimeout(function () {
+        document.getElementById('splitReady').style.width = pct(nReady) + '%';
+        document.getElementById('splitNeeds').style.width = pct(nNeeds) + '%';
+        document.getElementById('splitRisk').style.width = pct(nRisk) + '%';
+    }, 300);
+
+    document.getElementById('splitNote').textContent = nTotal
+        ? Math.round(pct(nReady)) + '% Ready · ' + Math.round(pct(nNeeds)) + '% Needs Improvement · ' + Math.round(pct(nRisk)) + '% At-Risk'
+        : '';
+
+    /* ---------- Charts ---------- */
+
+    var chartData = JSON.parse(document.getElementById('batch-chart-data').textContent);
+
+    Chart.defaults.font.family = "'DM Sans', 'Segoe UI', sans-serif";
+    Chart.defaults.font.size = 13;
+    Chart.defaults.color = '#6f6c96';
+    if (reduce) { Chart.defaults.animation = false; }
+
+    var bandColors = {
+        'Ready': '#12c2a4',
+        'Needs Improvement': '#ffb02e',
+        'At-Risk': '#e0345c'
+    };
+
+    var colors = chartData.bandLabels.map(function (label, i) {
+        return bandColors[label] || ['#6a4cff', '#ff5c8a', '#3d8bff'][i % 3];
+    });
+
+    new Chart(document.getElementById('bandChart'), {
+        type: 'doughnut',
+        data: {
+            labels: chartData.bandLabels,
+            datasets: [{
+                data: chartData.bandValues,
+                backgroundColor: colors,
+                borderColor: '#ffffff',
+                borderWidth: 4,
+                hoverOffset: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '66%',
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { usePointStyle: true, pointStyle: 'circle', padding: 18 }
+                }
+            }
+        }
+    });
+
+    new Chart(document.getElementById('gapChart'), {
+        type: 'bar',
+        data: {
+            labels: chartData.gapLabels,
+            datasets: [{
+                label: 'Students',
+                data: chartData.gapValues,
+                backgroundColor: '#6a4cff',
+                hoverBackgroundColor: '#ff5c8a',
+                borderRadius: 10,
+                borderSkipped: false,
+                maxBarThickness: 26
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#efecfb' }, border: { display: false } },
+                y: { grid: { display: false }, border: { display: false } }
+            }
+        }
+    });
+
+    /* ---------- Filters, search and sorting ---------- */
+
+    var rows = Array.from(document.querySelectorAll('.student-row'));
+
+    var search = document.getElementById('studentSearch');
+    var sort = document.getElementById('sortStudents');
+    var count = document.getElementById('visibleCount');
+    var noResults = document.getElementById('noResults');
+    var tbody = document.getElementById('studentTableBody');
+    var filterBtns = Array.from(document.querySelectorAll('.filter-btn'));
+
+    var activeFilter = 'All';
+
+    /* Fill the small bars in each row */
+    rows.forEach(function (row, i) {
+        var bar = row.querySelector('.mini-fill');
+        var w = Math.max(0, Math.min(100, Number(bar.getAttribute('data-width')) || 0));
+        setTimeout(function () { bar.style.width = w + '%'; }, 300 + Math.min(i, 20) * 30);
+    });
+
+    /* Counts on the filter buttons */
+    var counts = { 'All': rows.length, 'Ready': 0, 'Needs Improvement': 0, 'At-Risk': 0 };
+    rows.forEach(function (row) {
+        if (counts.hasOwnProperty(row.dataset.band)) { counts[row.dataset.band]++; }
+    });
+    document.querySelectorAll('.fcount').forEach(function (el) {
+        el.textContent = counts[el.getAttribute('data-count')] || 0;
+    });
+
+    function applyFilters() {
+
+        var keyword = search.value.toLowerCase().trim();
+        var order = sort.value;
+
+        var visibleRows = rows.filter(function (row) {
+            var matchesBand = activeFilter === 'All' || row.dataset.band === activeFilter;
+            var matchesSearch = row.textContent.toLowerCase().includes(keyword);
+            return matchesBand && matchesSearch;
+        });
+
+        if (order === 'high') {
+            visibleRows.sort(function (a, b) {
+                return Number(b.dataset.probability) - Number(a.dataset.probability);
+            });
+        }
+
+        if (order === 'low') {
+            visibleRows.sort(function (a, b) {
+                return Number(a.dataset.probability) - Number(b.dataset.probability);
+            });
+        }
+
+        rows.forEach(function (row) { row.style.display = 'none'; });
+
+        visibleRows.forEach(function (row) {
+            row.style.display = '';
+            tbody.insertBefore(row, noResults);
+        });
+
+        count.textContent = visibleRows.length;
+        noResults.style.display = visibleRows.length === 0 ? '' : 'none';
+    }
+
+    filterBtns.forEach(function (button) {
+        button.addEventListener('click', function () {
+            activeFilter = this.dataset.filter;
+
+            filterBtns.forEach(function (btn) {
+                var on = btn === button;
+                btn.classList.toggle('active', on);
+                btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
+
+            applyFilters();
+        });
+    });
+
+    search.addEventListener('input', applyFilters);
+    sort.addEventListener('change', applyFilters);
+
+    document.getElementById('resetFilters').addEventListener('click', function () {
+        activeFilter = 'All';
+        search.value = '';
+        sort.value = 'default';
+
+        filterBtns.forEach(function (btn) {
+            var on = btn.dataset.filter === 'All';
+            btn.classList.toggle('active', on);
+            btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+
+        applyFilters();
+    });
+
+    applyFilters();
+
+});
+</script>
+
+{% endif %}
+
+{% endblock %}

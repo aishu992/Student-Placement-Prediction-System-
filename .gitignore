@@ -1,0 +1,27 @@
+
+# Python cache files
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Local databases and private data
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs and temporary files
+*.log
+.pytest_cache/
+.ipynb_checkpoints/
+
+# IDE settings
+.vscode/

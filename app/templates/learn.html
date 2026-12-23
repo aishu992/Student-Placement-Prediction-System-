@@ -1,0 +1,590 @@
+{% extends "base.html" %}
+{% block title %}Student Placement Prediction System{% endblock %}
+{% block page_heading %}Your focused learning path{% endblock %}
+
+{% block content %}
+
+{% set free_items = resources.free or [] %}
+{% set paid_items = resources.paid or [] %}
+
+<style>
+.lp {
+    --l-ink: #14123a;
+    --l-ink2: #221f5c;
+    --l-violet: #6a4cff;
+    --l-pink: #ff5c8a;
+    --l-teal: #12c2a4;
+    --l-amber: #ffb02e;
+    --l-text: #25234d;
+    --l-muted: #6f6c96;
+    --l-track: #ebe8fb;
+}
+
+/* ---------- Hero ---------- */
+
+.lp .lp-hero {
+    --mx: 75%;
+    --my: 30%;
+    position: relative;
+    overflow: hidden;
+    border-radius: 26px;
+    padding: 42px 36px;
+    margin-bottom: 22px;
+    color: #fff;
+    background:
+        radial-gradient(circle at 12% 20%, rgba(106,76,255,.55), transparent 45%),
+        radial-gradient(circle at 92% 85%, rgba(255,92,138,.4), transparent 45%),
+        var(--l-ink);
+}
+
+.lp .lp-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(380px circle at var(--mx) var(--my), rgba(255,255,255,.13), transparent 60%);
+    pointer-events: none;
+}
+
+.lp .lp-hero > * { position: relative; }
+
+.lp .page-kicker {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    padding: 7px 15px;
+    border-radius: 30px;
+    background: rgba(255,255,255,.14);
+    border: 1px solid rgba(255,255,255,.25);
+    color: #e3dfff;
+    margin-bottom: 16px;
+}
+
+.lp .page-title {
+    margin: 0 0 10px;
+    font-size: clamp(28px, 5vw, 46px);
+    font-weight: 800;
+    letter-spacing: -.02em;
+    line-height: 1.1;
+    color: #fff;
+}
+
+.lp .page-subtitle {
+    margin: 0;
+    max-width: 620px;
+    color: #cbc7f5;
+    font-size: 17px;
+    line-height: 1.65;
+}
+
+/* ---------- Action card + progress ---------- */
+
+.lp .top-row {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 16px;
+    margin-bottom: 30px;
+}
+
+.lp .box {
+    background: #fff;
+    border-radius: 22px;
+    padding: 24px;
+    box-shadow: 0 8px 28px rgba(20,18,58,.07);
+}
+
+.lp .action-box {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    border-left: 6px solid var(--l-violet);
+}
+
+.lp .action-ico {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    background: #e6e1ff;
+    color: #5b3df0;
+    display: grid;
+    place-items: center;
+    font-size: 25px;
+    flex-shrink: 0;
+}
+
+.lp .action-box b { display: block; font-size: 17px; color: var(--l-ink); margin-bottom: 4px; }
+.lp .action-box span { color: var(--l-muted); line-height: 1.6; font-size: 15px; }
+
+.lp .prog-box b { display: block; color: var(--l-ink); font-size: 17px; }
+.lp .prog-box small { color: var(--l-muted); }
+
+.lp .prog-num {
+    font-size: 34px;
+    font-weight: 800;
+    color: var(--l-violet);
+    line-height: 1;
+    margin: 10px 0;
+}
+
+.lp .prog-track { height: 12px; background: var(--l-track); border-radius: 20px; overflow: hidden; }
+
+.lp .prog-fill {
+    height: 100%;
+    width: 0;
+    border-radius: 20px;
+    background: linear-gradient(90deg, var(--l-violet), var(--l-pink));
+    transition: width .6s cubic-bezier(.2,.8,.2,1);
+}
+
+/* ---------- Filter tabs ---------- */
+
+.lp .filters {
+    display: inline-flex;
+    gap: 6px;
+    padding: 6px;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 6px 20px rgba(20,18,58,.07);
+    margin-bottom: 26px;
+    flex-wrap: wrap;
+}
+
+.lp .filter-btn {
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--l-muted);
+    padding: 11px 20px;
+    border-radius: 13px;
+    cursor: pointer;
+    transition: background .2s, color .2s;
+}
+
+.lp .filter-btn:hover { background: #f1eeff; color: var(--l-ink); }
+.lp .filter-btn:focus-visible { outline: 3px solid var(--l-pink); outline-offset: 2px; }
+.lp .filter-btn[aria-pressed="true"] { background: var(--l-ink); color: #fff; }
+
+.lp .filter-btn .count {
+    display: inline-block;
+    margin-left: 6px;
+    min-width: 22px;
+    padding: 1px 7px;
+    border-radius: 20px;
+    font-size: 12px;
+    background: rgba(106,76,255,.14);
+}
+.lp .filter-btn[aria-pressed="true"] .count { background: rgba(255,255,255,.22); }
+
+/* ---------- Sections ---------- */
+
+.lp .group { margin-bottom: 34px; }
+
+.lp .group-head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.lp .resource-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .07em;
+    padding: 8px 16px;
+    border-radius: 30px;
+    background: #d8f7ee;
+    color: #0b7d68;
+}
+
+.lp .resource-label.paid { background: #fff0cf; color: #946200; }
+
+.lp .group-note { color: var(--l-muted); font-size: 13px; }
+
+.lp .cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+/* ---------- Resource cards ---------- */
+
+.lp .resource-card {
+    --c: var(--l-teal);
+    position: relative;
+    background: #fff;
+    border-radius: 22px;
+    padding: 24px;
+    box-shadow: 0 8px 26px rgba(20,18,58,.07);
+    border-top: 5px solid var(--c);
+    display: flex;
+    flex-direction: column;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.lp .resource-card.paid { --c: var(--l-amber); }
+.lp .resource-card:hover { transform: translateY(-5px); box-shadow: 0 18px 38px rgba(20,18,58,.13); }
+
+.lp .resource-card.is-done { background: #f3fcf9; }
+.lp .resource-card.is-done h4 { text-decoration: line-through; text-decoration-color: rgba(11,125,104,.5); }
+
+.lp .card-top { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+
+.lp .avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 19px;
+    color: #fff;
+    background: var(--c);
+    flex-shrink: 0;
+}
+
+.lp .type-chip {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 20px;
+    background: #ece8ff;
+    color: #4a34c9;
+}
+
+.lp .resource-card h4 {
+    margin: 0 0 6px;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--l-ink);
+}
+
+.lp .resource-card p { margin: 0 0 18px; color: var(--l-muted); font-size: 14px; }
+
+.lp .card-actions {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.lp .open-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 14px;
+    text-decoration: none;
+    background: var(--l-ink);
+    color: #fff;
+    transition: background .2s, transform .2s;
+}
+
+.lp .open-link:hover { background: var(--l-violet); transform: translateY(-2px); color: #fff; }
+.lp .open-link:focus-visible { outline: 3px solid var(--l-pink); outline-offset: 3px; }
+
+.lp .done-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border: 2px solid var(--l-track);
+    background: #fff;
+    color: var(--l-muted);
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 8px 14px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: border-color .2s, color .2s, background .2s;
+}
+
+.lp .done-btn:hover { border-color: var(--l-teal); color: #0b7d68; }
+.lp .done-btn:focus-visible { outline: 3px solid var(--l-pink); outline-offset: 2px; }
+.lp .done-btn[aria-pressed="true"] { background: #d8f7ee; border-color: #12c2a4; color: #0b7d68; }
+
+/* ---------- Empty, note, back ---------- */
+
+.lp .empty-note {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 30px 20px;
+    border-radius: 20px;
+    background: #fff;
+    color: var(--l-muted);
+}
+
+.lp .muted-note {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 18px 20px;
+    border-radius: 18px;
+    background: #eef4ff;
+    color: #2f4a8a;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 22px;
+}
+
+.lp .muted-note i { font-size: 20px; margin-top: 1px; }
+
+.lp .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 26px;
+    border-radius: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    background: linear-gradient(120deg, var(--l-violet), var(--l-pink));
+    color: #fff;
+    transition: transform .2s, box-shadow .2s;
+}
+
+.lp .back-btn:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(255,92,138,.35); color: #fff; }
+.lp .back-btn:focus-visible { outline: 3px solid var(--l-ink); outline-offset: 3px; }
+
+/* ---------- Scroll reveal (only when JS is running) ---------- */
+
+.lp.lp-js .reveal { opacity: 0; transform: translateY(22px); transition: opacity .6s ease, transform .6s ease; }
+.lp.lp-js .reveal.in { opacity: 1; transform: none; }
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 900px) {
+    .lp .cards { grid-template-columns: repeat(2, 1fr); }
+    .lp .top-row { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+    .lp .lp-hero { padding: 30px 20px; border-radius: 20px; }
+    .lp .cards { grid-template-columns: 1fr; }
+    .lp .filters { display: flex; }
+    .lp .filter-btn { flex: 1; padding: 11px 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lp .prog-fill, .lp .resource-card { transition: none; }
+    .lp.lp-js .reveal { opacity: 1; transform: none; transition: none; }
+}
+</style>
+
+<div class="lp" id="lp" data-key="{{ label }}">
+
+    <!-- Hero -->
+    <div class="lp-hero" id="lpHero">
+        <div class="page-kicker">PERSONALIZED LEARNING PATH</div>
+        <h1 class="page-title">Improve {{ label }}</h1>
+        <p class="page-subtitle">{{ resources.intro }}</p>
+    </div>
+
+    <!-- Recommended action + progress -->
+    <div class="top-row">
+        <div class="box action-box reveal">
+            <div class="action-ico"><i class="bi bi-bullseye"></i></div>
+            <div>
+                <b>Your recommended action</b>
+                <span>{{ advice }}</span>
+            </div>
+        </div>
+
+        <div class="box prog-box reveal">
+            <b>Your progress</b>
+            <div class="prog-num"><span id="doneCount">0</span> / <span id="totalCount">{{ free_items|length }}</span></div>
+            <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+            <small id="progText">Mark free resources as done to track your progress.</small>
+        </div>
+    </div>
+
+    <!-- Filter tabs -->
+    <div class="filters" role="group" aria-label="Filter resources">
+        <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">All<span class="count">{{ free_items|length + paid_items|length }}</span></button>
+        <button type="button" class="filter-btn" data-filter="free" aria-pressed="false">Free<span class="count">{{ free_items|length }}</span></button>
+        <button type="button" class="filter-btn" data-filter="paid" aria-pressed="false">Paid<span class="count">{{ paid_items|length }}</span></button>
+    </div>
+
+    <!-- Free resources -->
+    <div class="group" data-group="free">
+        <div class="group-head">
+            <span class="resource-label"><i class="bi bi-unlock"></i> FREE LEARNING RESOURCES</span>
+            <span class="group-note">No course purchase required to start</span>
+        </div>
+
+        <div class="cards">
+            {% for item in free_items %}
+            <div class="resource-card reveal" data-id="free-{{ loop.index0 }}">
+                <div class="card-top">
+                    <div class="avatar">{{ (item.provider or '?')[:1]|upper }}</div>
+                    <span class="type-chip">{{ item.type }}</span>
+                </div>
+                <h4>{{ item.name }}</h4>
+                <p>{{ item.provider }} · {{ item.type }}</p>
+                <div class="card-actions">
+                    <a class="open-link" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">Open resource <i class="bi bi-arrow-up-right"></i></a>
+                    <button type="button" class="done-btn" aria-pressed="false"><i class="bi bi-check2-circle"></i> <span class="done-text">Mark as done</span></button>
+                </div>
+            </div>
+            {% else %}
+            <div class="empty-note">No free resources are listed for this topic yet.</div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Paid resources -->
+    <div class="group" data-group="paid">
+        <div class="group-head">
+            <span class="resource-label paid"><i class="bi bi-gem"></i> PAID / PREMIUM OPTIONS</span>
+            <span class="group-note">Check current pricing before enrolling</span>
+        </div>
+
+        <div class="cards">
+            {% for item in paid_items %}
+            <div class="resource-card paid reveal">
+                <div class="card-top">
+                    <div class="avatar">{{ (item.provider or '?')[:1]|upper }}</div>
+                    <span class="type-chip">{{ item.type }}</span>
+                </div>
+                <h4>{{ item.name }}</h4>
+                <p>{{ item.provider }} · {{ item.type }}</p>
+                <div class="card-actions">
+                    <a class="open-link" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">View course options <i class="bi bi-arrow-up-right"></i></a>
+                </div>
+            </div>
+            {% else %}
+            <div class="empty-note">No paid options are listed for this topic yet.</div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="muted-note reveal">
+        <i class="bi bi-info-circle"></i>
+        <span>Some platforms offer free lessons, free trials, financial aid or paid certificates depending on the course. Confirm the current terms on the provider's website.</span>
+    </div>
+
+    <a class="back-btn" href="{{ url_for('predict') }}"><i class="bi bi-arrow-left"></i> Back to my readiness</a>
+
+</div>
+
+<script>
+(function () {
+    var root = document.getElementById("lp");
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var storeKey = "lp_done_" + (root.getAttribute("data-key") || "path");
+
+    /* Enable reveal animations only when JavaScript is running */
+    root.classList.add("lp-js");
+
+    /* ---- Cursor spotlight on the hero ---- */
+    var hero = document.getElementById("lpHero");
+    hero.addEventListener("pointermove", function (e) {
+        var r = hero.getBoundingClientRect();
+        hero.style.setProperty("--mx", (e.clientX - r.left) + "px");
+        hero.style.setProperty("--my", (e.clientY - r.top) + "px");
+    });
+
+    /* ---- Scroll reveal ---- */
+    var items = root.querySelectorAll(".reveal");
+    if ("IntersectionObserver" in window && !reduce) {
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) {
+                if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+            });
+        }, { threshold: 0.12 });
+        items.forEach(function (el) { io.observe(el); });
+    } else {
+        items.forEach(function (el) { el.classList.add("in"); });
+    }
+
+    /* ---- Filter tabs ---- */
+    var filterButtons = root.querySelectorAll(".filter-btn");
+    var groups = root.querySelectorAll(".group");
+
+    filterButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            var f = btn.getAttribute("data-filter");
+
+            filterButtons.forEach(function (b) {
+                b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+            });
+
+            groups.forEach(function (g) {
+                var show = (f === "all") || (g.getAttribute("data-group") === f);
+                g.hidden = !show;
+            });
+        });
+    });
+
+    /* ---- Progress tracking (saved in this browser) ---- */
+    var done = {};
+
+    try {
+        var saved = localStorage.getItem(storeKey);
+        if (saved) { done = JSON.parse(saved) || {}; }
+    } catch (e) { done = {}; }
+
+    function save() {
+        try { localStorage.setItem(storeKey, JSON.stringify(done)); } catch (e) { /* storage unavailable */ }
+    }
+
+    var freeCards = root.querySelectorAll(".resource-card[data-id]");
+    var total = freeCards.length;
+    var doneCountEl = document.getElementById("doneCount");
+    var fillEl = document.getElementById("progFill");
+    var textEl = document.getElementById("progText");
+
+    function paintCard(card) {
+        var id = card.getAttribute("data-id");
+        var on = !!done[id];
+        var btn = card.querySelector(".done-btn");
+
+        card.classList.toggle("is-done", on);
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+        btn.querySelector(".done-text").textContent = on ? "Done" : "Mark as done";
+    }
+
+    function updateProgress() {
+        var count = 0;
+        freeCards.forEach(function (c) { if (done[c.getAttribute("data-id")]) { count++; } });
+
+        doneCountEl.textContent = count;
+        fillEl.style.width = (total ? (count / total) * 100 : 0) + "%";
+
+        if (total === 0) {
+            textEl.textContent = "Free resources will appear here when they are available.";
+        } else if (count === total) {
+            textEl.textContent = "Great work! You have finished every free resource. Retake your assessment to see how far you have come.";
+        } else if (count === 0) {
+            textEl.textContent = "Mark free resources as done to track your progress.";
+        } else {
+            textEl.textContent = (total - count) + " free resource" + ((total - count) === 1 ? "" : "s") + " left. Keep going!";
+        }
+    }
+
+    freeCards.forEach(function (card) {
+        paintCard(card);
+
+        card.querySelector(".done-btn").addEventListener("click", function () {
+            var id = card.getAttribute("data-id");
+            if (done[id]) { delete done[id]; } else { done[id] = true; }
+            save();
+            paintCard(card);
+            updateProgress();
+        });
+    });
+
+    updateProgress();
+})();
+</script>
+
+{% endblock %}

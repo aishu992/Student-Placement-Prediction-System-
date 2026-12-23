@@ -1,0 +1,385 @@
+{% extends "base.html" %}
+
+{% block title %}Comparative analysis · Prediction System{% endblock %}
+
+{% block page_heading %}Your prediction compared with your assessment{% endblock %}
+
+{% block content %}
+<style>
+.cmp { --x-pink2: #ff5c8a; --x-teal: #12c2a4; --x-amber: #ffb02e; --x-red: #e0345c; --x-text: #25234d; }
+
+.cmp .box { background:#fff; border-radius:22px; padding:24px; margin-bottom:18px; box-shadow:0 10px 34px rgba(20,18,58,.08); }
+.cmp h2 { font-size:1.15rem; font-weight:700; margin:0 0 14px; color:var(--ink); }
+.cmp .scores { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; margin-bottom:18px; }
+.cmp .scores .box { margin:0; border-top:5px solid var(--violet); }
+.cmp .scores .box:nth-child(2) { border-top-color:var(--pink); }
+.cmp .scores .box:nth-child(3) { color:#fff; border:0; background:linear-gradient(120deg,var(--ink-2),var(--violet)); }
+.cmp .scores .box:nth-child(3) small { color:#e0ddff; }
+.cmp .scores strong { display:block; font-family:'Space Grotesk',sans-serif; font-size:2.4rem; }
+.cmp small, .cmp .muted { color:var(--muted); }
+.cmp table { width:100%; border-collapse:collapse; }
+.cmp th, .cmp td { padding:13px 10px; border-bottom:1px solid #efecfb; }
+.cmp th { font-size:13px; color:var(--muted); }
+.cmp .bar { height:10px; background:var(--track); border-radius:99px; overflow:hidden; margin-top:5px; min-width:100px; }
+.cmp .bar i { display:block; height:100%; background:var(--violet); }
+.cmp td:nth-child(3) .bar i { background:var(--pink); }
+.cmp .pill { padding:5px 12px; border-radius:99px; font-size:.78rem; font-weight:700; white-space:nowrap; }
+.cmp .ready { color:#0b7d68; background:#d8f7ee; }
+.cmp .improve { color:#946200; background:#fff0cf; }
+.cmp .risk { color:#b3294f; background:#ffe1e8; }
+.cmp .cols { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; }
+.cmp .cols .box { margin:0; }
+.cmp ul { padding-left:18px; margin:0; }
+.cmp li { margin-bottom:10px; }
+
+/* ---------- Graphs ---------- */
+.cmp .sub { margin:-8px 0 18px; font-size:14px; color:var(--muted); }
+.cmp .charts { display:grid; grid-template-columns:1.4fr 1fr; gap:18px; }
+.cmp .chart-box { background:#faf9ff; border-radius:18px; padding:18px; }
+.cmp .chart-box h3 { margin:0 0 12px; font-size:16px; font-weight:800; color:var(--ink); }
+.cmp .chart-box svg { width:100%; height:auto; display:block; }
+.cmp .legend { display:flex; gap:18px; flex-wrap:wrap; margin-top:10px; font-size:13px; color:var(--muted); }
+.cmp .legend i { display:inline-block; width:12px; height:12px; border-radius:4px; margin-right:6px; vertical-align:-1px; }
+
+/* ---------- Learning platforms ---------- */
+.cmp .rec-head { display:flex; justify-content:space-between; align-items:end; flex-wrap:wrap; gap:10px; margin:26px 4px 16px; }
+.cmp .rec-kicker { font-size:12px; font-weight:700; letter-spacing:.08em; color:var(--violet); }
+.cmp .rec-title { margin:4px 0 0; font-size:clamp(22px,3vw,28px); font-weight:800; color:var(--ink); letter-spacing:-.02em; }
+.cmp .rec-note { color:var(--muted); font-size:14px; }
+
+.cmp .recs { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:16px; }
+.cmp .rec { --c:var(--violet); background:#fff; border-radius:22px; padding:24px; border-top:5px solid var(--c); box-shadow:0 8px 26px rgba(20,18,58,.07); display:flex; flex-direction:column; }
+.cmp .rec[data-skill="technical"] { --c:var(--x-pink2); }
+.cmp .rec[data-skill="communication"] { --c:var(--x-amber); }
+.cmp .rec h3 { margin:0 0 6px; font-size:20px; font-weight:800; color:var(--ink); }
+.cmp .gapline { font-size:13px; font-weight:700; color:var(--muted); margin-bottom:12px; min-height:18px; }
+.cmp .tip { margin:0 0 16px; font-size:14px; line-height:1.6; color:var(--x-text); }
+.cmp .grp { margin-bottom:14px; }
+.cmp .tag { display:inline-block; font-size:11px; font-weight:800; letter-spacing:.06em; padding:4px 11px; border-radius:20px; margin-bottom:8px; }
+.cmp .tag.free { background:#d8f7ee; color:#0b7d68; }
+.cmp .tag.paid { background:#ffe9c9; color:#946200; }
+.cmp .plat { display:block; padding:10px 14px; margin-bottom:8px; border:2px solid var(--track); border-radius:12px; text-decoration:none; color:var(--ink); font-weight:700; font-size:14px; transition:border-color .2s, background .2s, transform .2s; }
+.cmp .plat small { display:block; font-weight:500; font-size:12px; margin-top:2px; }
+.cmp .plat:hover { border-color:var(--c); background:#faf9ff; transform:translateY(-2px); color:var(--ink); }
+.cmp .plat:focus-visible { outline:3px solid var(--pink); outline-offset:2px; }
+.cmp .foot { font-size:12px; text-align:center; margin:4px 0 0; }
+
+@media (max-width:1000px) {
+    .cmp .charts { grid-template-columns:1fr; }
+    .cmp .recs { grid-template-columns:repeat(2,1fr); }
+}
+@media (max-width:640px) {
+    .cmp .recs { grid-template-columns:1fr; }
+}
+</style>
+
+<div class="cmp">
+    {% if exam['terminated_reason'] %}
+    <div class="alert alert-warning">This exam attempt was ended early ({{ exam['terminated_reason'] }}), so the comparison may not reflect your ability.</div>
+    {% endif %}
+
+    <div class="scores">
+        <div class="box"><small>Before exam (your details)</small><strong>{{ before.probability }}%</strong>{{ before.band }}</div>
+        <div class="box"><small>After exam (verified)</small><strong>{{ after.probability }}%</strong>{{ after.band }}</div>
+        <div class="box"><small>Change</small><strong>{{ '+' if change > 0 }}{{ change }}</strong>percentage points</div>
+    </div>
+
+    <div class="box">
+        <h2>Skill by skill</h2>
+        <div class="table-responsive">
+            <table>
+                <thead><tr><th>Skill</th><th>You entered</th><th>Exam showed</th><th>Gap</th><th>Result</th></tr></thead>
+                <tbody>
+                    {% for s in skills %}
+                    <tr>
+                        <td><b>{{ s.label }}</b></td>
+                        <td>{{ s.entered }}%<div class="bar"><i data-width="{{ s.entered }}"></i></div></td>
+                        <td>{{ s.exam }}%<div class="bar"><i data-width="{{ s.exam }}"></i></div></td>
+                        <td>{{ s.gap if s.gap > 0 else '—' }}</td>
+                        <td><span class="pill {{ s.tone }}">{{ s.status }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="cols">
+        <div class="box">
+            <h2>Strengths</h2>
+            <ul>{% for s in strengths %}<li>{{ s.label }} ({{ s.exam }}%)</li>{% else %}<li class="muted">No confirmed strengths yet.</li>{% endfor %}</ul>
+        </div>
+        <div class="box">
+            <h2>Needs improvement</h2>
+            <ul>{% for s in improve %}<li><b>{{ s.label }}</b><br>{{ s.advice }}</li>{% else %}<li class="muted">All tested skills are at {{ pass_mark }}% or above.</li>{% endfor %}</ul>
+        </div>
+        <div class="box">
+            <h2>Be careful about</h2>
+            <ul>{% for s in careful %}<li><b>{{ s.label }}</b>: the exam showed {{ s.gap }} points less than you entered.</li>{% else %}<li class="muted">No large gaps between your details and the exam.</li>{% endfor %}</ul>
+        </div>
+    </div>
+
+    <!-- ================= Graphical comparison ================= -->
+    <div class="box" style="margin-top:18px;">
+        <h2>Graphical comparison</h2>
+        <p class="sub">What you entered compared with what the exam showed.</p>
+
+        <div class="charts">
+            <div class="chart-box">
+                <h3>Before vs after</h3>
+                <div id="cmpBars"></div>
+                <div class="legend">
+                    <span><i style="background:#6a4cff"></i>Before (your details)</span>
+                    <span><i style="background:#ff5c8a"></i>After (exam result)</span>
+                </div>
+            </div>
+
+            <div class="chart-box">
+                <h3>Gap by skill (points)</h3>
+                <div id="cmpGaps"></div>
+                <div class="legend">
+                    <span><i style="background:#12c2a4"></i>Improved or equal</span>
+                    <span><i style="background:#ffb02e"></i>Small gap</span>
+                    <span><i style="background:#e0345c"></i>Large gap</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Data handed to the charts (from the server) -->
+    <div id="cmpData" hidden
+         data-before="{{ before.probability }}"
+         data-after="{{ after.probability }}">
+        {% for s in skills %}
+        <span data-label="{{ s.label }}" data-entered="{{ s.entered }}" data-exam="{{ s.exam }}"></span>
+        {% endfor %}
+    </div>
+
+    <!-- ================= Learning platforms ================= -->
+    <div class="rec-head">
+        <div>
+            <div class="rec-kicker">WHERE TO LEARN</div>
+            <h2 class="rec-title">Recommended free and paid platforms</h2>
+        </div>
+        <span class="rec-note">Biggest gap first</span>
+    </div>
+
+    <div class="recs" id="cmpRecs">
+
+        <article class="rec" data-skill="aptitude">
+            <h3>Aptitude</h3>
+            <div class="gapline" data-gap></div>
+            <p class="tip">Practise a little every day: percentages, ratios, time and work, number series and logical reasoning. Time yourself so speed comes with accuracy.</p>
+
+            <div class="grp">
+                <span class="tag free">FREE</span>
+                <a class="plat" href="https://www.indiabix.com" target="_blank" rel="noopener">IndiaBIX<small class="muted">Topic-wise aptitude and reasoning questions with answers</small></a>
+                <a class="plat" href="https://www.geeksforgeeks.org" target="_blank" rel="noopener">GeeksforGeeks<small class="muted">Aptitude and placement preparation articles</small></a>
+                <a class="plat" href="https://www.khanacademy.org" target="_blank" rel="noopener">Khan Academy<small class="muted">Rebuild basic maths from the ground up</small></a>
+            </div>
+            <div class="grp">
+                <span class="tag paid">PAID</span>
+                <a class="plat" href="https://prepinsta.com" target="_blank" rel="noopener">PrepInsta<small class="muted">Company-wise aptitude practice and mock tests</small></a>
+                <a class="plat" href="https://www.udemy.com" target="_blank" rel="noopener">Udemy<small class="muted">Search "quantitative aptitude" for structured video courses</small></a>
+            </div>
+        </article>
+
+        <article class="rec" data-skill="technical">
+            <h3>Technical skills</h3>
+            <div class="gapline" data-gap></div>
+            <p class="tip">Revise core subjects first: programming basics, data structures, DBMS, operating systems and networks. Then solve a few coding problems every week.</p>
+
+            <div class="grp">
+                <span class="tag free">FREE</span>
+                <a class="plat" href="https://www.freecodecamp.org" target="_blank" rel="noopener">freeCodeCamp<small class="muted">Free courses on programming, databases and Python</small></a>
+                <a class="plat" href="https://nptel.ac.in" target="_blank" rel="noopener">NPTEL<small class="muted">University-level computer science lectures</small></a>
+                <a class="plat" href="https://www.hackerrank.com" target="_blank" rel="noopener">HackerRank<small class="muted">Practice problems and skill tests</small></a>
+            </div>
+            <div class="grp">
+                <span class="tag paid">PAID</span>
+                <a class="plat" href="https://www.coursera.org" target="_blank" rel="noopener">Coursera<small class="muted">University and industry courses with certificates</small></a>
+                <a class="plat" href="https://leetcode.com" target="_blank" rel="noopener">LeetCode Premium<small class="muted">Interview problems sorted by company</small></a>
+                <a class="plat" href="https://www.udemy.com" target="_blank" rel="noopener">Udemy<small class="muted">Project-based courses at low prices</small></a>
+            </div>
+        </article>
+
+        <article class="rec" data-skill="communication">
+            <h3>Communication</h3>
+            <div class="gapline" data-gap></div>
+            <p class="tip">Speak out loud every day. Record yourself answering "Tell me about yourself", listen back, and tighten it. Practise explaining your projects in simple words.</p>
+
+            <div class="grp">
+                <span class="tag free">FREE</span>
+                <a class="plat" href="https://www.bbc.co.uk/learningenglish" target="_blank" rel="noopener">BBC Learning English<small class="muted">Vocabulary, grammar and listening practice</small></a>
+                <a class="plat" href="https://www.ted.com" target="_blank" rel="noopener">TED Talks<small class="muted">See how strong speakers structure their ideas</small></a>
+                <a class="plat" href="https://grow.google/certificates/interview-warmup/" target="_blank" rel="noopener">Google Interview Warmup<small class="muted">Practise interview answers and get feedback</small></a>
+            </div>
+            <div class="grp">
+                <span class="tag paid">PAID</span>
+                <a class="plat" href="https://www.linkedin.com/learning" target="_blank" rel="noopener">LinkedIn Learning<small class="muted">Short courses on speaking, writing and interviews</small></a>
+                <a class="plat" href="https://www.coursera.org" target="_blank" rel="noopener">Coursera<small class="muted">Professional communication specialisations</small></a>
+                <a class="plat" href="https://www.toastmasters.org" target="_blank" rel="noopener">Toastmasters<small class="muted">Club membership for regular public speaking practice</small></a>
+            </div>
+        </article>
+
+    </div>
+
+    <p class="muted foot">Course prices and free plans change often. Check each site for the current offer.</p>
+
+    <p class="muted mt-3">Details the exam does not test, such as CGPA, internships and mock interview score, are kept as you entered them. Both percentages are model estimates, not a guarantee of placement.</p>
+</div>
+
+<script>
+/* ---- progress bars in the table ---- */
+document.querySelectorAll('.cmp [data-width]').forEach(function (bar) {
+    bar.style.width = bar.dataset.width + '%';
+});
+
+/* ---- charts and recommendation order ---- */
+(function () {
+    var SVGNS = "http://www.w3.org/2000/svg";
+    var data = document.getElementById("cmpData");
+
+    var skills = [];
+    data.querySelectorAll("span").forEach(function (s) {
+        var a = parseFloat(s.getAttribute("data-entered"));
+        var b = parseFloat(s.getAttribute("data-exam"));
+        if (!isNaN(a) && !isNaN(b)) {
+            skills.push({ name: s.getAttribute("data-label"), before: a, after: b });
+        }
+    });
+
+    var ob = parseFloat(data.getAttribute("data-before"));
+    var oa = parseFloat(data.getAttribute("data-after"));
+    var groups = (!isNaN(ob) && !isNaN(oa))
+        ? [{ name: "Overall chance", before: ob, after: oa }].concat(skills)
+        : skills.slice();
+
+    function el(tag, attrs, parent) {
+        var n = document.createElementNS(SVGNS, tag);
+        Object.keys(attrs || {}).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+        if (parent) { parent.appendChild(n); }
+        return n;
+    }
+    function txt(parent, x, y, str, attrs) {
+        var t = el("text", Object.assign({ x: x, y: y, "font-family": "inherit" }, attrs || {}), parent);
+        t.textContent = str;
+        return t;
+    }
+    function shorten(s, n) { return s.length > n ? s.slice(0, n - 1) + "…" : s; }
+    function round1(v) { return Math.round(v * 10) / 10; }
+
+    /* ---- grouped bars: before vs after ---- */
+    function drawBars() {
+        var host = document.getElementById("cmpBars");
+        var W = 560, H = 320, L = 42, R = 12, T = 18, B = 56;
+        var pw = W - L - R, ph = H - T - B;
+        var svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img",
+            "aria-label": "Bar chart comparing your entered values with exam results" });
+
+        [0, 25, 50, 75, 100].forEach(function (v) {
+            var y = T + ph - (v / 100) * ph;
+            el("line", { x1: L, x2: W - R, y1: y, y2: y, stroke: "#e3dff7", "stroke-width": 1 }, svg);
+            txt(svg, L - 8, y + 4, v, { "text-anchor": "end", "font-size": 11, fill: "#6f6c96" });
+        });
+
+        var slot = pw / groups.length;
+        var bw = Math.min(34, slot / 2.6);
+
+        groups.forEach(function (g, i) {
+            var cx = L + slot * i + slot / 2;
+            [["before", "#6a4cff", -bw - 3], ["after", "#ff5c8a", 3]].forEach(function (s) {
+                var v = Math.max(0, Math.min(100, g[s[0]]));
+                var h = (v / 100) * ph;
+                var rect = el("rect", { x: cx + s[2], y: T + ph, width: bw, height: 0, rx: 6, fill: s[1] }, svg);
+                var lab = txt(svg, cx + s[2] + bw / 2, T + ph - h - 6, round1(g[s[0]]) + "%",
+                    { "text-anchor": "middle", "font-size": 12, "font-weight": 700, fill: "#14123a", opacity: 0 });
+
+                rect.style.transition = "y 1s cubic-bezier(.2,.8,.2,1), height 1s cubic-bezier(.2,.8,.2,1)";
+                setTimeout(function () {
+                    rect.setAttribute("y", T + ph - h);
+                    rect.setAttribute("height", Math.max(h, 1));
+                    lab.setAttribute("opacity", 1);
+                }, 250);
+            });
+            txt(svg, cx, H - B + 24, shorten(g.name, 16),
+                { "text-anchor": "middle", "font-size": 12, "font-weight": 700, fill: "#25234d" });
+        });
+
+        host.appendChild(svg);
+    }
+
+    /* ---- horizontal gap bars ---- */
+    function drawGaps() {
+        var host = document.getElementById("cmpGaps");
+        if (!skills.length) {
+            host.innerHTML = '<div class="muted" style="padding:24px;text-align:center;">No skill data to show.</div>';
+            return;
+        }
+
+        var rows = skills.map(function (s) { return { name: s.name, gap: round1(s.before - s.after) }; });
+
+        var W = 400, rowH = 58, T = 14, L = 110, R = 46;
+        var H = T + rows.length * rowH + 10;
+        var pw = W - L - R;
+        var maxGap = Math.max.apply(null, rows.map(function (r) { return Math.abs(r.gap); }).concat([10]));
+
+        var svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img",
+            "aria-label": "Bar chart of the gap between entered values and exam results" });
+
+        rows.forEach(function (r, i) {
+            var y = T + i * rowH;
+            var color = r.gap <= 0 ? "#12c2a4" : (r.gap < 20 ? "#ffb02e" : "#e0345c");
+            var w = (Math.abs(r.gap) / maxGap) * pw;
+
+            txt(svg, 0, y + 28, shorten(r.name, 14), { "font-size": 13, "font-weight": 700, fill: "#25234d" });
+            el("rect", { x: L, y: y + 12, width: pw, height: 24, rx: 12, fill: "#ebe8fb" }, svg);
+            var bar = el("rect", { x: L, y: y + 12, width: 0, height: 24, rx: 12, fill: color }, svg);
+            bar.style.transition = "width 1s cubic-bezier(.2,.8,.2,1)";
+            setTimeout(function () { bar.setAttribute("width", Math.max(w, 4)); }, 250);
+
+            txt(svg, L + pw + 8, y + 29, (r.gap > 0 ? "-" : "+") + Math.abs(r.gap),
+                { "font-size": 13, "font-weight": 800, fill: "#14123a" });
+        });
+
+        host.appendChild(svg);
+    }
+
+    /* ---- recommendations: biggest gap first ---- */
+    function skillKey(name) {
+        var n = name.toLowerCase();
+        if (n.indexOf("apt") > -1 || n.indexOf("reason") > -1) { return "aptitude"; }
+        if (n.indexOf("tech") > -1 || n.indexOf("coding") > -1) { return "technical"; }
+        if (n.indexOf("comm") > -1) { return "communication"; }
+        return null;
+    }
+
+    function arrangeRecs() {
+        var wrap = document.getElementById("cmpRecs");
+        var cards = {};
+        wrap.querySelectorAll(".rec").forEach(function (c) { cards[c.getAttribute("data-skill")] = c; });
+
+        var ranked = [];
+        skills.forEach(function (s) {
+            var k = skillKey(s.name);
+            if (k && cards[k]) { ranked.push({ key: k, gap: s.before - s.after }); }
+        });
+        ranked.sort(function (a, b) { return b.gap - a.gap; });
+
+        ranked.forEach(function (r) {
+            var card = cards[r.key];
+            var line = card.querySelector("[data-gap]");
+            var g = round1(r.gap);
+            line.textContent = g > 0
+                ? "Exam showed " + g + " points below what you entered"
+                : "Matches or beats what you entered. Keep practising.";
+            wrap.appendChild(card);
+        });
+    }
+
+    drawBars();
+    drawGaps();
+    arrangeRecs();
+})();
+</script>
+{% endblock %}

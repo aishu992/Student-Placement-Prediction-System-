@@ -1,0 +1,587 @@
+{% extends "base.html" %}
+{% block title %}Create account · Pathway AI{% endblock %}
+{% block page_heading %}Start your placement journey{% endblock %}
+
+{% block content %}
+
+<style>
+.rg {
+    --r-ink: #14123a;
+    --r-violet: #6a4cff;
+    --r-pink: #ff5c8a;
+    --r-teal: #12c2a4;
+    --r-amber: #ffb02e;
+    --r-text: #25234d;
+    --r-muted: #6f6c96;
+    --r-track: #ebe8fb;
+}
+
+.rg .rg-shell {
+    display: grid;
+    grid-template-columns: 1fr 1.05fr;
+    max-width: 1000px;
+    margin: 10px auto 30px;
+    background: #fff;
+    border-radius: 30px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(20,18,58,.16);
+}
+
+/* ---------- Left brand panel ---------- */
+
+.rg .rg-brand {
+    --mx: 70%;
+    --my: 25%;
+    position: relative;
+    overflow: hidden;
+    padding: 46px 40px;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 30px;
+    background:
+        radial-gradient(circle at 12% 18%, rgba(106,76,255,.6), transparent 45%),
+        radial-gradient(circle at 92% 88%, rgba(255,92,138,.45), transparent 45%),
+        var(--r-ink);
+}
+
+.rg .rg-brand::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(340px circle at var(--mx) var(--my), rgba(255,255,255,.14), transparent 60%);
+    pointer-events: none;
+}
+
+.rg .rg-brand > * { position: relative; }
+
+.rg .logo { display: inline-flex; align-items: center; gap: 12px; font-weight: 800; font-size: 18px; color: #fff; }
+
+.rg .logo i {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--r-violet), var(--r-pink));
+    display: grid;
+    place-items: center;
+    font-style: normal;
+}
+
+.rg .brand-copy h2 {
+    margin: 0 0 12px;
+    font-size: clamp(26px, 3.4vw, 36px);
+    font-weight: 800;
+    letter-spacing: -.02em;
+    line-height: 1.12;
+    color: #fff;
+}
+
+.rg .brand-copy p { margin: 0; color: #cbc7f5; line-height: 1.65; font-size: 16px; }
+
+.rg .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+
+.rg .steps li {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 16px;
+    border-radius: 16px;
+    background: rgba(255,255,255,.1);
+    border: 1px solid rgba(255,255,255,.18);
+    font-weight: 600;
+    font-size: 15px;
+    animation: rgbob 5s ease-in-out infinite;
+}
+.rg .steps li:nth-child(2) { animation-delay: -1.6s; }
+.rg .steps li:nth-child(3) { animation-delay: -3.2s; }
+
+.rg .steps .n {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    background: rgba(255,255,255,.18);
+    flex-shrink: 0;
+}
+
+@keyframes rgbob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+/* ---------- Right form panel ---------- */
+
+.rg .rg-form { padding: 44px 42px; }
+
+.rg .page-kicker {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    padding: 7px 14px;
+    border-radius: 30px;
+    background: #ece8ff;
+    color: #4a34c9;
+    margin-bottom: 16px;
+}
+
+.rg .page-title { margin: 0 0 8px; font-size: 36px; font-weight: 800; letter-spacing: -.02em; color: var(--r-ink); }
+.rg .page-subtitle { margin: 0 0 24px; color: var(--r-muted); line-height: 1.6; }
+
+.rg .field { margin-bottom: 18px; }
+
+.rg .field > label,
+.rg .field-label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--r-text);
+}
+
+.rg .input-wrap { position: relative; }
+
+.rg .input-wrap > i.lead {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 18px;
+    color: #9b97c4;
+    pointer-events: none;
+    transition: color .2s;
+}
+
+.rg .input-wrap input {
+    width: 100%;
+    height: 54px;
+    padding: 0 50px 0 48px;
+    border: 2px solid var(--r-track);
+    border-radius: 16px;
+    background: #faf9ff;
+    font-family: inherit;
+    font-size: 16px;
+    color: var(--r-ink);
+    transition: border-color .2s, background .2s, box-shadow .2s;
+}
+
+.rg .input-wrap input:hover { border-color: #d3cdf5; }
+
+.rg .input-wrap input:focus {
+    outline: none;
+    border-color: var(--r-violet);
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(106,76,255,.15);
+}
+
+.rg .input-wrap:focus-within > i.lead { color: var(--r-violet); }
+
+.rg .input-wrap input.is-valid { border-color: #7be3cf; background: #f4fdfa; }
+.rg .input-wrap input.is-bad { border-color: #ff9bb3; background: #fff6f8; }
+
+.rg .toggle-pw {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 38px;
+    height: 38px;
+    border: none;
+    border-radius: 11px;
+    background: transparent;
+    color: var(--r-muted);
+    font-size: 19px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: background .2s, color .2s;
+}
+.rg .toggle-pw:hover { background: #ece8ff; color: var(--r-violet); }
+.rg .toggle-pw:focus-visible { outline: 3px solid var(--r-pink); outline-offset: 1px; }
+
+/* Password strength */
+
+.rg .strength { margin-top: 10px; }
+
+.rg .strength-bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+
+.rg .strength-bars span {
+    height: 6px;
+    border-radius: 10px;
+    background: var(--r-track);
+    transition: background .25s;
+}
+
+.rg .strength-bars.s1 span:nth-child(-n+1) { background: #ff5c8a; }
+.rg .strength-bars.s2 span:nth-child(-n+2) { background: #ffb02e; }
+.rg .strength-bars.s3 span:nth-child(-n+3) { background: #7bd88f; }
+.rg .strength-bars.s4 span:nth-child(-n+4) { background: #12c2a4; }
+
+.rg .strength-text { display: flex; justify-content: space-between; gap: 10px; margin-top: 7px; font-size: 13px; color: var(--r-muted); }
+.rg #rgStrengthLabel { font-weight: 700; }
+
+.rg .caps-warn {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: #fff0cf;
+    color: #946200;
+    font-size: 13px;
+    font-weight: 600;
+}
+.rg .caps-warn.show { display: flex; }
+
+/* Account type cards */
+
+.rg .roles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.rg .role { position: relative; }
+
+.rg .role input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: pointer;
+}
+
+.rg .role .role-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 16px;
+    border: 2px solid var(--r-track);
+    border-radius: 18px;
+    background: #faf9ff;
+    transition: border-color .2s, background .2s, box-shadow .2s, transform .2s;
+}
+
+.rg .role:hover .role-card { border-color: #d3cdf5; transform: translateY(-2px); }
+
+.rg .role input:checked + .role-card {
+    border-color: var(--r-violet);
+    background: #fff;
+    box-shadow: 0 8px 22px rgba(106,76,255,.2);
+}
+
+.rg .role input:focus-visible + .role-card { outline: 3px solid var(--r-pink); outline-offset: 2px; }
+
+.rg .role-ico {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+    background: #e6e1ff;
+    color: #5b3df0;
+    margin-bottom: 6px;
+}
+.rg .role:nth-child(2) .role-ico { background: #dcf8f1; color: #0b8f78; }
+
+.rg .role-card b { color: var(--r-ink); font-size: 15px; }
+.rg .role-card small { color: var(--r-muted); font-size: 12px; line-height: 1.4; }
+
+.rg .role .tick {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--r-violet);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+    opacity: 0;
+    transform: scale(.5);
+    transition: opacity .2s, transform .2s;
+    pointer-events: none;
+}
+.rg .role input:checked ~ .tick { opacity: 1; transform: scale(1); }
+
+/* Submit */
+
+.rg .submit {
+    width: 100%;
+    height: 56px;
+    border: none;
+    border-radius: 16px;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 700;
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 6px;
+    background: linear-gradient(120deg, var(--r-violet), var(--r-pink));
+    transition: transform .2s, box-shadow .2s, opacity .2s;
+}
+.rg .submit:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(255,92,138,.35); }
+.rg .submit:focus-visible { outline: 3px solid var(--r-ink); outline-offset: 3px; }
+.rg .submit:disabled { opacity: .75; cursor: wait; }
+
+.rg .spinner {
+    display: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 3px solid rgba(255,255,255,.4);
+    border-top-color: #fff;
+    animation: rgspin .8s linear infinite;
+}
+.rg .submit.loading .spinner { display: inline-block; }
+.rg .submit.loading .arrow { display: none; }
+
+@keyframes rgspin { to { transform: rotate(360deg); } }
+
+.rg .switch {
+    margin: 22px 0 0;
+    padding-top: 20px;
+    border-top: 1px dashed #dcd8f3;
+    text-align: center;
+    color: var(--r-muted);
+    font-size: 15px;
+}
+.rg .switch a { font-weight: 700; color: var(--r-violet); text-decoration: none; }
+.rg .switch a:hover { text-decoration: underline; }
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 860px) {
+    .rg .rg-shell { grid-template-columns: 1fr; border-radius: 24px; }
+    .rg .rg-brand { padding: 30px 24px; }
+    .rg .steps { display: none; }
+    .rg .rg-form { padding: 32px 22px; }
+    .rg .page-title { font-size: 30px; }
+}
+
+@media (max-width: 420px) {
+    .rg .roles { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rg .steps li, .rg .spinner { animation: none; }
+    .rg .submit, .rg .input-wrap input, .rg .role .role-card, .rg .strength-bars span { transition: none; }
+}
+</style>
+
+<div class="rg">
+    <div class="rg-shell">
+
+        <!-- Brand panel -->
+        <div class="rg-brand" id="rgBrand">
+            <div class="logo"><i>P</i> Pathway AI</div>
+
+            <div class="brand-copy">
+                <h2>Your placement journey starts with one account.</h2>
+                <p>Create your profile to see where you stand and what to learn next.</p>
+            </div>
+
+            <ul class="steps">
+                <li><span class="n">1</span> Build your profile</li>
+                <li><span class="n">2</span> Understand your readiness</li>
+                <li><span class="n">3</span> Keep improving</li>
+            </ul>
+        </div>
+
+        <!-- Form panel -->
+        <div class="rg-form">
+            <div class="page-kicker">GET STARTED</div>
+            <h1 class="page-title">Create account</h1>
+            <p class="page-subtitle">Create your profile to explore placement readiness.</p>
+
+            <form method="post" id="rgForm">
+
+                <div class="field">
+                    <label for="rgName">Full name</label>
+                    <div class="input-wrap">
+                        <i class="bi bi-person lead"></i>
+                        <input id="rgName" name="name" required autocomplete="name"
+                               placeholder="Your full name" autofocus>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="rgEmail">Email address</label>
+                    <div class="input-wrap">
+                        <i class="bi bi-envelope lead"></i>
+                        <input type="email" id="rgEmail" name="email" required
+                               autocomplete="email" placeholder="you@example.com">
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="rgPassword">Password (minimum 6 characters)</label>
+                    <div class="input-wrap">
+                        <i class="bi bi-lock lead"></i>
+                        <input type="password" id="rgPassword" name="password" minlength="6" required
+                               autocomplete="new-password" placeholder="Create a password">
+                        <button type="button" class="toggle-pw" id="rgToggle"
+                                aria-label="Show password" aria-pressed="false">
+                            <i class="bi bi-eye" id="rgToggleIcon"></i>
+                        </button>
+                    </div>
+
+                    <div class="strength" aria-live="polite">
+                        <div class="strength-bars" id="rgBars"><span></span><span></span><span></span><span></span></div>
+                        <div class="strength-text">
+                            <span id="rgStrengthLabel">Enter a password</span>
+                            <span id="rgStrengthHint">At least 6 characters</span>
+                        </div>
+                    </div>
+
+                    <div class="caps-warn" id="rgCaps" role="status">
+                        <i class="bi bi-exclamation-triangle"></i> Caps Lock is on
+                    </div>
+                </div>
+
+                <div class="field">
+                    <span class="field-label" id="rgRoleLabel">Account type</span>
+                    <div class="roles" role="radiogroup" aria-labelledby="rgRoleLabel">
+
+                        <label class="role">
+                            <input type="radio" name="role" value="student" checked>
+                            <span class="role-card">
+                                <span class="role-ico"><i class="bi bi-mortarboard"></i></span>
+                                <b>Student</b>
+                                <small>Check your readiness and follow a learning path</small>
+                            </span>
+                            <span class="tick"><i class="bi bi-check-lg"></i></span>
+                        </label>
+
+                        <label class="role">
+                            <input type="radio" name="role" value="coordinator">
+                            <span class="role-card">
+                                <span class="role-ico"><i class="bi bi-people"></i></span>
+                                <b>Placement coordinator</b>
+                                <small>View and support student progress</small>
+                            </span>
+                            <span class="tick"><i class="bi bi-check-lg"></i></span>
+                        </label>
+
+                    </div>
+                </div>
+
+                <button type="submit" class="submit" id="rgSubmit">
+                    <span class="spinner" aria-hidden="true"></span>
+                    <span id="rgSubmitText">Create account</span>
+                    <i class="bi bi-arrow-right arrow"></i>
+                </button>
+
+            </form>
+
+            <p class="switch">Already registered? <a href="{{ url_for('login') }}">Sign in</a></p>
+        </div>
+
+    </div>
+</div>
+
+<script>
+(function () {
+    var brand = document.getElementById("rgBrand");
+    var form = document.getElementById("rgForm");
+    var nameEl = document.getElementById("rgName");
+    var emailEl = document.getElementById("rgEmail");
+    var pw = document.getElementById("rgPassword");
+    var toggle = document.getElementById("rgToggle");
+    var icon = document.getElementById("rgToggleIcon");
+    var caps = document.getElementById("rgCaps");
+    var bars = document.getElementById("rgBars");
+    var label = document.getElementById("rgStrengthLabel");
+    var hint = document.getElementById("rgStrengthHint");
+    var btn = document.getElementById("rgSubmit");
+    var btnText = document.getElementById("rgSubmitText");
+
+    /* Soft spotlight on the brand panel */
+    brand.addEventListener("pointermove", function (e) {
+        var r = brand.getBoundingClientRect();
+        brand.style.setProperty("--mx", (e.clientX - r.left) + "px");
+        brand.style.setProperty("--my", (e.clientY - r.top) + "px");
+    });
+
+    /* Show / hide password */
+    toggle.addEventListener("click", function () {
+        var show = pw.type === "password";
+        pw.type = show ? "text" : "password";
+        icon.className = show ? "bi bi-eye-slash" : "bi bi-eye";
+        toggle.setAttribute("aria-pressed", show ? "true" : "false");
+        toggle.setAttribute("aria-label", show ? "Hide password" : "Show password");
+        pw.focus();
+    });
+
+    /* Caps Lock warning */
+    function checkCaps(e) {
+        if (typeof e.getModifierState !== "function") { return; }
+        caps.classList.toggle("show", e.getModifierState("CapsLock"));
+    }
+    pw.addEventListener("keydown", checkCaps);
+    pw.addEventListener("keyup", checkCaps);
+    pw.addEventListener("blur", function () { caps.classList.remove("show"); });
+
+    /* Password strength */
+    var levels = [
+        { text: "Enter a password", hint: "At least 6 characters" },
+        { text: "Too weak", hint: "Add more characters" },
+        { text: "Fair", hint: "Add numbers or symbols" },
+        { text: "Good", hint: "Almost there" },
+        { text: "Strong", hint: "Great password" }
+    ];
+
+    function score(v) {
+        if (!v) { return 0; }
+        var s = 0;
+        if (v.length >= 6) { s++; }
+        if (v.length >= 10) { s++; }
+        if (/[a-z]/.test(v) && /[A-Z]/.test(v)) { s++; }
+        if (/\d/.test(v) && /[^A-Za-z0-9]/.test(v)) { s++; }
+        if (v.length < 6) { return 1; }
+        return Math.max(1, Math.min(4, s));
+    }
+
+    function updateStrength() {
+        var s = score(pw.value);
+        bars.className = "strength-bars" + (s ? " s" + s : "");
+        label.textContent = levels[s].text;
+        hint.textContent = levels[s].hint;
+        pw.classList.toggle("is-valid", pw.value.length >= 6);
+        pw.classList.toggle("is-bad", pw.value.length > 0 && pw.value.length < 6);
+    }
+    pw.addEventListener("input", updateStrength);
+    updateStrength();
+
+    /* Green tick on valid name / email */
+    function mark(el, ok) {
+        el.classList.toggle("is-valid", ok && el.value.trim() !== "");
+    }
+    nameEl.addEventListener("input", function () { mark(nameEl, nameEl.value.trim().length > 1); });
+    emailEl.addEventListener("input", function () { mark(emailEl, emailEl.checkValidity()); });
+
+    /* Loading state on submit (only once the browser says the form is valid) */
+    form.addEventListener("submit", function () {
+        btn.disabled = true;
+        btn.classList.add("loading");
+        btnText.textContent = "Creating account...";
+    });
+
+    /* Reset the button if the user returns with the browser's Back button */
+    window.addEventListener("pageshow", function (e) {
+        if (e.persisted) {
+            btn.disabled = false;
+            btn.classList.remove("loading");
+            btnText.textContent = "Create account";
+        }
+    });
+})();
+</script>
+
+{% endblock %}

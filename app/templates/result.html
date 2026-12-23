@@ -1,0 +1,731 @@
+{% extends "base.html" %}
+
+{% block title %}My readiness · Placement Prediction{% endblock %}
+{% block page_heading %}Your placement readiness snapshot{% endblock %}
+
+{% block content %}
+
+<style>
+.rd {
+    --d-ink: #14123a;
+    --d-ink2: #221f5c;
+    --d-violet: #6a4cff;
+    --d-pink: #ff5c8a;
+    --d-teal: #12c2a4;
+    --d-amber: #ffb02e;
+    --d-red: #e0345c;
+    --d-text: #25234d;
+    --d-muted: #6f6c96;
+    --d-track: #ebe8fb;
+}
+
+/* ---------- Hero with score ring ---------- */
+
+.rd .rd-hero {
+    --mx: 75%;
+    --my: 30%;
+    position: relative;
+    overflow: hidden;
+    border-radius: 28px;
+    padding: 40px 38px;
+    margin-bottom: 20px;
+    color: #fff;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 34px;
+    background:
+        radial-gradient(circle at 12% 20%, rgba(106,76,255,.55), transparent 45%),
+        radial-gradient(circle at 92% 85%, rgba(255,92,138,.4), transparent 45%),
+        var(--d-ink);
+}
+
+.rd .rd-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(380px circle at var(--mx) var(--my), rgba(255,255,255,.13), transparent 60%);
+    pointer-events: none;
+}
+
+.rd .rd-hero > * { position: relative; }
+
+.rd .page-kicker {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    padding: 7px 15px;
+    border-radius: 30px;
+    background: rgba(255,255,255,.14);
+    border: 1px solid rgba(255,255,255,.25);
+    color: #e3dfff;
+    margin-bottom: 16px;
+}
+
+.rd .page-title {
+    margin: 0 0 10px;
+    font-size: clamp(28px, 5vw, 46px);
+    font-weight: 800;
+    letter-spacing: -.02em;
+    line-height: 1.1;
+    color: #fff;
+}
+
+.rd .page-subtitle {
+    margin: 0 0 22px;
+    max-width: 520px;
+    color: #cbc7f5;
+    font-size: 17px;
+    line-height: 1.65;
+}
+
+.rd .band-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.rd .band-row .lbl { color: #cbc7f5; font-size: 14px; }
+
+.rd .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 18px;
+    border-radius: 30px;
+    font-size: 15px;
+    font-weight: 800;
+    background: #fff0cf;
+    color: #946200;
+}
+.rd .status-pill::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
+.rd .status-pill.ready { background: #d8f7ee; color: #0b7d68; }
+.rd .status-pill.risk { background: #ffe1e8; color: #b3294f; }
+
+/* Comparison button inside hero */
+
+.rd .cmp-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 20px;
+    padding: 13px 22px;
+    border-radius: 14px;
+    background: #fff;
+    color: var(--d-ink);
+    font-weight: 700;
+    font-size: 15px;
+    text-decoration: none;
+    transition: transform .2s, box-shadow .2s;
+}
+.rd .cmp-btn:hover { transform: translateY(-3px); box-shadow: 0 12px 26px rgba(0,0,0,.25); color: var(--d-ink); }
+.rd .cmp-btn:focus-visible { outline: 3px solid var(--d-pink); outline-offset: 3px; }
+
+/* Ring */
+
+.rd .ring { position: relative; width: 250px; height: 250px; }
+.rd .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.rd .ring-bg { fill: none; stroke: rgba(255,255,255,.14); stroke-width: 16; }
+.rd .ring-fg {
+    fill: none;
+    stroke: url(#rdGrad);
+    stroke-width: 16;
+    stroke-linecap: round;
+    stroke-dasharray: 565.5;
+    stroke-dashoffset: 565.5;
+}
+.rd .ring-center { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.rd .ring-num { font-size: 62px; font-weight: 800; line-height: 1; }
+.rd .ring-num small { font-size: 26px; opacity: .7; }
+.rd .ring-lbl { color: #bdb8f0; font-size: 14px; margin-top: 6px; }
+
+/* ---------- Generic card ---------- */
+
+.rd .card-x {
+    background: #fff;
+    border-radius: 24px;
+    padding: 28px;
+    margin-bottom: 26px;
+    box-shadow: 0 10px 34px rgba(20,18,58,.08);
+}
+
+.rd .card-head { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+
+.rd .ico {
+    width: 50px;
+    height: 50px;
+    border-radius: 15px;
+    background: #e6e1ff;
+    color: #5b3df0;
+    display: grid;
+    place-items: center;
+    font-size: 24px;
+    flex-shrink: 0;
+}
+
+.rd .card-head b { display: block; font-size: 19px; color: var(--d-ink); }
+.rd .card-head span { font-size: 14px; color: var(--d-muted); }
+
+/* ---------- Zones bar ---------- */
+
+.rd .zones { position: relative; padding-top: 34px; }
+
+.rd .zone-bar {
+    display: grid;
+    grid-template-columns: 40fr 30fr 30fr;
+    height: 16px;
+    border-radius: 20px;
+    overflow: hidden;
+    gap: 3px;
+}
+.rd .zone-bar span:nth-child(1) { background: #ff9bb3; }
+.rd .zone-bar span:nth-child(2) { background: #ffd47a; }
+.rd .zone-bar span:nth-child(3) { background: #7be3cf; }
+
+.rd .marker {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform: translateX(-50%);
+    transition: left 1.4s cubic-bezier(.2,.8,.2,1);
+    text-align: center;
+}
+.rd .marker b {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 10px;
+    background: var(--d-ink);
+    color: #fff;
+    font-size: 13px;
+}
+.rd .marker::after {
+    content: "";
+    display: block;
+    width: 0;
+    height: 0;
+    margin: 0 auto;
+    border-left: 7px solid transparent;
+    border-right: 7px solid transparent;
+    border-top: 8px solid var(--d-ink);
+}
+
+.rd .zone-labels {
+    display: grid;
+    grid-template-columns: 40fr 30fr 30fr;
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--d-muted);
+}
+.rd .zone-labels span b { display: block; color: var(--d-ink); font-size: 14px; }
+.rd .zone-labels span:nth-child(2) { text-align: center; }
+.rd .zone-labels span:nth-child(3) { text-align: right; }
+
+/* ---------- Section heading ---------- */
+
+.rd .sec-head { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 10px; margin: 6px 4px 16px; }
+.rd .sec-kicker { font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--d-violet); }
+.rd .sec-title { margin: 4px 0 0; font-size: clamp(24px, 3.5vw, 32px); font-weight: 800; letter-spacing: -.02em; color: var(--d-ink); }
+.rd .sec-note { color: var(--d-muted); font-size: 14px; }
+
+/* ---------- Focus area cards ---------- */
+
+.rd .gaps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 30px; }
+
+.rd .gap-card {
+    --c: var(--d-violet);
+    background: #fff;
+    border-radius: 22px;
+    padding: 24px;
+    box-shadow: 0 8px 26px rgba(20,18,58,.07);
+    border-top: 5px solid var(--c);
+    display: flex;
+    flex-direction: column;
+    transition: transform .2s, box-shadow .2s;
+}
+.rd .gap-card:nth-child(2) { --c: var(--d-pink); }
+.rd .gap-card:nth-child(3) { --c: var(--d-amber); }
+.rd .gap-card:hover { transform: translateY(-5px); box-shadow: 0 18px 38px rgba(20,18,58,.13); }
+
+.rd .gap-badge {
+    align-self: flex-start;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 6px 13px;
+    border-radius: 20px;
+    background: color-mix(in srgb, var(--c) 15%, white);
+    color: var(--d-ink);
+    margin-bottom: 14px;
+}
+
+.rd .gap-card h3 { margin: 0 0 16px; font-size: 20px; font-weight: 800; line-height: 1.25; color: var(--d-ink); }
+
+.rd .cmp { margin-bottom: 14px; display: grid; gap: 10px; }
+.rd .cmp-row { display: grid; grid-template-columns: 74px 1fr 44px; align-items: center; gap: 10px; font-size: 13px; color: var(--d-muted); }
+.rd .cmp-row b { color: var(--d-ink); text-align: right; font-size: 14px; }
+.rd .cmp-track { height: 10px; background: var(--d-track); border-radius: 20px; overflow: hidden; }
+.rd .cmp-fill { height: 100%; width: 0; border-radius: 20px; transition: width 1.2s cubic-bezier(.2,.8,.2,1); }
+.rd .cmp-fill.you { background: var(--c); }
+.rd .cmp-fill.median { background: #9b97c4; }
+
+.rd .gap-card p { margin: 0 0 20px; color: var(--d-text); line-height: 1.6; font-size: 15px; }
+
+.rd .gap-card .go {
+    margin-top: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 18px;
+    border-radius: 13px;
+    font-weight: 700;
+    font-size: 15px;
+    text-decoration: none;
+    background: var(--d-ink);
+    color: #fff;
+    transition: background .2s, transform .2s;
+}
+.rd .gap-card .go:hover { background: var(--d-violet); transform: translateY(-2px); color: #fff; }
+.rd .gap-card .go:focus-visible { outline: 3px solid var(--d-pink); outline-offset: 3px; }
+
+.rd .gap-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 36px 20px;
+    border-radius: 22px;
+    background: #fff;
+    color: var(--d-muted);
+}
+.rd .gap-empty .big { font-size: 46px; display: block; margin-bottom: 8px; }
+.rd .gap-empty strong { display: block; color: var(--d-ink); font-size: 18px; margin-bottom: 4px; }
+
+/* ---------- What-if ---------- */
+
+.rd .whatif { border-top: 6px solid var(--d-violet); scroll-margin-top: 20px; }
+
+.rd .compare {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    padding: 20px;
+    border-radius: 20px;
+    background: linear-gradient(120deg, #f3f0ff, #fff0f5);
+    margin-bottom: 22px;
+}
+
+.rd .compare .side { text-align: center; }
+.rd .compare .side small { display: block; color: var(--d-muted); font-size: 13px; }
+.rd .compare .side strong { font-size: 38px; font-weight: 800; color: var(--d-ink); line-height: 1.1; }
+.rd .compare .side .mini { font-size: 13px; font-weight: 700; color: var(--d-muted); }
+.rd .compare .arrow { font-size: 30px; color: var(--d-violet); }
+
+.rd .delta {
+    padding: 8px 16px;
+    border-radius: 30px;
+    font-weight: 800;
+    font-size: 15px;
+    background: #ece8ff;
+    color: #4a34c9;
+}
+.rd .delta.up { background: #d8f7ee; color: #0b7d68; }
+.rd .delta.down { background: #ffe1e8; color: #b3294f; }
+
+/* Style the fields that _fields.html outputs */
+
+.rd .whatif label,
+.rd .whatif .form-label {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--d-text);
+    margin-bottom: 7px;
+}
+
+.rd .whatif .form-control,
+.rd .whatif .form-select,
+.rd .whatif input[type="text"],
+.rd .whatif input[type="number"],
+.rd .whatif select {
+    min-height: 52px;
+    padding: 10px 16px;
+    border: 2px solid var(--d-track);
+    border-radius: 14px;
+    background-color: #faf9ff;
+    font-family: inherit;
+    font-size: 16px;
+    color: var(--d-ink);
+    transition: border-color .2s, background-color .2s, box-shadow .2s;
+}
+
+.rd .whatif .form-control:hover,
+.rd .whatif .form-select:hover { border-color: #d3cdf5; }
+
+.rd .whatif .form-control:focus,
+.rd .whatif .form-select:focus,
+.rd .whatif input:focus,
+.rd .whatif select:focus {
+    outline: none;
+    border-color: var(--d-violet);
+    background-color: #fff;
+    box-shadow: 0 0 0 4px rgba(106,76,255,.15);
+}
+
+.rd .btn-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+
+.rd .recalc {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 15px 30px;
+    border: none;
+    border-radius: 15px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    color: #fff;
+    cursor: pointer;
+    background: linear-gradient(120deg, var(--d-violet), var(--d-pink));
+    transition: transform .2s, box-shadow .2s, opacity .2s;
+}
+.rd .recalc:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(255,92,138,.35); }
+.rd .recalc:focus-visible { outline: 3px solid var(--d-ink); outline-offset: 3px; }
+.rd .recalc:disabled { opacity: .75; cursor: wait; }
+
+.rd .spinner {
+    display: none;
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    border: 3px solid rgba(255,255,255,.4);
+    border-top-color: #fff;
+    animation: rdspin .8s linear infinite;
+}
+.rd .recalc.loading .spinner { display: inline-block; }
+.rd .recalc.loading .btn-ico { display: none; }
+@keyframes rdspin { to { transform: rotate(360deg); } }
+
+.rd .edit-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 15px 26px;
+    border-radius: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    color: var(--d-ink);
+    border: 2px solid var(--d-track);
+    background: #fff;
+    transition: border-color .2s, background .2s, transform .2s;
+}
+.rd .edit-btn:hover { border-color: var(--d-violet); background: #f6f4ff; transform: translateY(-2px); color: var(--d-ink); }
+.rd .edit-btn:focus-visible { outline: 3px solid var(--d-pink); outline-offset: 3px; }
+
+/* Scroll reveal (only when JS is running) */
+.rd.rd-js .reveal { opacity: 0; transform: translateY(22px); transition: opacity .6s ease, transform .6s ease; }
+.rd.rd-js .reveal.in { opacity: 1; transform: none; }
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 900px) {
+    .rd .gaps { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 760px) {
+    .rd .rd-hero { grid-template-columns: 1fr; text-align: center; justify-items: center; padding: 30px 20px; border-radius: 22px; }
+    .rd .ring { order: -1; width: 210px; height: 210px; }
+    .rd .ring-num { font-size: 52px; }
+    .rd .band-row { justify-content: center; }
+    .rd .card-x { padding: 22px 16px; border-radius: 20px; }
+    .rd .zone-labels { font-size: 12px; }
+}
+
+@media (max-width: 600px) {
+    .rd .gaps { grid-template-columns: 1fr; }
+    .rd .recalc, .rd .edit-btn { width: 100%; justify-content: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rd .marker, .rd .cmp-fill, .rd .gap-card { transition: none; }
+    .rd.rd-js .reveal { opacity: 1; transform: none; transition: none; }
+    .rd .spinner { animation: none; }
+}
+</style>
+
+<div class="rd" id="rd" data-prob="{{ r.probability or 0 }}" data-whatif="{{ 'yes' if whatif else 'no' }}">
+
+    <!-- Hero + score ring -->
+    <div class="rd-hero" id="rdHero">
+        <div>
+            <div class="page-kicker">YOUR PERSONAL READINESS REPORT</div>
+            <h1 class="page-title">My placement readiness</h1>
+            <p class="page-subtitle">A snapshot of your current profile, plus practical next steps to strengthen your placement preparation.</p>
+
+            <div class="band-row">
+                <span class="lbl">Your current band</span>
+                <span class="status-pill {{ 'ready' if r.band=='Ready' else ('risk' if r.band=='At-Risk' else '') }}">{{ r.band }}</span>
+            </div>
+
+            <a class="cmp-btn" href="/compare">
+                <i class="bi bi-bar-chart-line"></i> View before vs after comparison
+            </a>
+        </div>
+
+        <div class="ring" role="img" aria-label="Chance of placement: {{ r.probability }} percent">
+            <svg viewBox="0 0 220 220" aria-hidden="true">
+                <defs>
+                    <linearGradient id="rdGrad" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#12c2a4"/>
+                        <stop offset="100%" stop-color="#ffb02e"/>
+                    </linearGradient>
+                </defs>
+                <circle class="ring-bg" cx="110" cy="110" r="90"/>
+                <circle class="ring-fg" id="rdRing" cx="110" cy="110" r="90"/>
+            </svg>
+            <div class="ring-center">
+                <div class="ring-num"><span id="rdNum">0</span><small>%</small></div>
+                <div class="ring-lbl">Chance of placement</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Where you stand -->
+    <div class="card-x reveal">
+        <div class="card-head">
+            <div class="ico"><i class="bi bi-speedometer2"></i></div>
+            <div>
+                <b>Where you stand</b>
+                <span>Your chance of placement across the three readiness zones</span>
+            </div>
+        </div>
+
+        <div class="zones">
+            <div class="marker" id="rdMarker"><b>{{ r.probability }}%</b></div>
+
+            <div class="zone-bar" role="progressbar"
+                 aria-valuenow="{{ r.probability }}" aria-valuemin="0" aria-valuemax="100"
+                 aria-label="Placement probability">
+                <span></span><span></span><span></span>
+            </div>
+
+            <div class="zone-labels">
+                <span><b>At-Risk</b>0 to 40</span>
+                <span><b>Needs improvement</b>40 to 70</span>
+                <span><b>Ready</b>70 to 100</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Before vs after comparison -->
+    <div class="card-x reveal">
+        <div class="card-head">
+            <div class="ico"><i class="bi bi-graph-up-arrow"></i></div>
+            <div>
+                <b>Before vs after your assessment</b>
+                <span>See how your exam result compares with the details you entered</span>
+            </div>
+        </div>
+        <a class="edit-btn" href="/compare">
+            <i class="bi bi-bar-chart-line"></i> Open comparative analysis
+        </a>
+    </div>
+
+    <!-- Areas to strengthen -->
+    <div class="sec-head reveal">
+        <div>
+            <div class="sec-kicker">YOUR NEXT BEST STEPS</div>
+            <h2 class="sec-title">Areas to strengthen</h2>
+        </div>
+        <span class="sec-note">Up to 3 personalized focus areas</span>
+    </div>
+
+    <div class="gaps">
+        {% for d in r.detail %}
+        <article class="gap-card reveal">
+            <span class="gap-badge">Focus area {{ loop.index }}</span>
+
+            <h3>{{ d.label }}</h3>
+
+            <div class="cmp" data-value="{{ d.value }}" data-benchmark="{{ d.benchmark }}">
+                <div class="cmp-row">
+                    <span>Your value</span>
+                    <div class="cmp-track"><div class="cmp-fill you"></div></div>
+                    <b>{{ d.value }}</b>
+                </div>
+                <div class="cmp-row">
+                    <span>Placed median</span>
+                    <div class="cmp-track"><div class="cmp-fill median"></div></div>
+                    <b>{{ d.benchmark }}</b>
+                </div>
+            </div>
+
+            <p>{{ d.advice }}</p>
+
+            <a class="go" href="{{ url_for('learn', feature=d.feature) }}">
+                Explore learning resources <i class="bi bi-arrow-up-right"></i>
+            </a>
+        </article>
+        {% else %}
+        <div class="gap-empty">
+            <span class="big">🎉</span>
+            <strong>No focus areas right now</strong>
+            Your profile does not show any areas that need extra attention.
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- What-if explorer -->
+    <div class="card-x whatif reveal" id="whatif">
+
+        <div class="card-head">
+            <div class="ico"><i class="bi bi-sliders"></i></div>
+            <div>
+                <b>See how changes may affect your result</b>
+                <span>Try different values without changing your saved profile.</span>
+            </div>
+        </div>
+
+        {% if whatif %}
+        {% set delta = (whatif.probability|float) - (r.probability|float) %}
+        <div class="compare" role="status">
+            <div class="side">
+                <small>Current chance</small>
+                <strong>{{ r.probability }}%</strong>
+            </div>
+            <i class="bi bi-arrow-right arrow"></i>
+            <div class="side">
+                <small>What-if chance</small>
+                <strong>{{ whatif.probability }}%</strong>
+                <span class="mini">{{ whatif.band }}</span>
+            </div>
+            <span class="delta {{ 'up' if delta > 0 else ('down' if delta < 0 else '') }}">
+                {{ '%+.1f'|format(delta) }} points
+            </span>
+        </div>
+        {% endif %}
+
+        <form method="post" id="rdForm">
+            <div class="row g-3">
+                {% include "_fields.html" %}
+            </div>
+
+            <div class="btn-row">
+                <button type="submit" class="recalc" id="rdRecalc">
+                    <span class="spinner" aria-hidden="true"></span>
+                    <i class="bi bi-arrow-repeat btn-ico"></i>
+                    <span id="rdRecalcText">Recalculate what-if</span>
+                </button>
+
+                <a class="edit-btn" href="{{ url_for('profile') }}">
+                    <i class="bi bi-pencil-square"></i> Edit saved details
+                </a>
+            </div>
+        </form>
+    </div>
+
+</div>
+
+<script>
+(function () {
+    var root = document.getElementById("rd");
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var prob = Math.max(0, Math.min(100, Number(root.getAttribute("data-prob")) || 0));
+
+    /* Enable reveal animations only when JavaScript is running */
+    root.classList.add("rd-js");
+
+    /* ---- Spotlight on hero ---- */
+    var hero = document.getElementById("rdHero");
+    hero.addEventListener("pointermove", function (e) {
+        var r = hero.getBoundingClientRect();
+        hero.style.setProperty("--mx", (e.clientX - r.left) + "px");
+        hero.style.setProperty("--my", (e.clientY - r.top) + "px");
+    });
+
+    /* ---- Score ring + counting number ---- */
+    var ring = document.getElementById("rdRing");
+    var num = document.getElementById("rdNum");
+    var CIRC = 565.5;
+
+    function animateRing() {
+        var duration = reduce ? 1 : 1800;
+        var start = performance.now();
+
+        function tick(now) {
+            var p = Math.min((now - start) / duration, 1);
+            var eased = 1 - Math.pow(1 - p, 3);
+            num.textContent = Math.round(prob * eased);
+            ring.style.strokeDashoffset = CIRC - (CIRC * prob * eased) / 100;
+            if (p < 1) { requestAnimationFrame(tick); }
+        }
+        requestAnimationFrame(tick);
+    }
+
+    /* ---- Zones marker ---- */
+    var marker = document.getElementById("rdMarker");
+    function placeMarker() {
+        var clamped = Math.max(3, Math.min(97, prob));
+        marker.style.left = clamped + "%";
+    }
+    marker.style.left = "3%";
+
+    /* ---- Focus area comparison bars ---- */
+    function fillBars() {
+        document.querySelectorAll(".cmp").forEach(function (box) {
+            var v = parseFloat(box.getAttribute("data-value"));
+            var b = parseFloat(box.getAttribute("data-benchmark"));
+
+            if (isNaN(v) || isNaN(b)) { box.style.display = "none"; return; }
+
+            var max = Math.max(Math.abs(v), Math.abs(b), 1);
+            var you = box.querySelector(".cmp-fill.you");
+            var med = box.querySelector(".cmp-fill.median");
+
+            you.style.width = Math.max(2, (Math.abs(v) / max) * 100) + "%";
+            med.style.width = Math.max(2, (Math.abs(b) / max) * 100) + "%";
+        });
+    }
+
+    /* ---- Scroll reveal (also triggers the bars) ---- */
+    var items = root.querySelectorAll(".reveal");
+    if ("IntersectionObserver" in window && !reduce) {
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) {
+                if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+            });
+        }, { threshold: 0.12 });
+        items.forEach(function (el) { io.observe(el); });
+    } else {
+        items.forEach(function (el) { el.classList.add("in"); });
+    }
+
+    window.addEventListener("load", function () {
+        animateRing();
+        setTimeout(placeMarker, 200);
+        setTimeout(fillBars, 500);
+
+        /* After a what-if calculation, jump to the result */
+        if (root.getAttribute("data-whatif") === "yes") {
+            var box = document.getElementById("whatif");
+            if (box) { box.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); }
+        }
+    });
+
+    /* ---- Loading state on recalculate ---- */
+    var form = document.getElementById("rdForm");
+    var btn = document.getElementById("rdRecalc");
+    var btnText = document.getElementById("rdRecalcText");
+
+    form.addEventListener("submit", function () {
+        btn.disabled = true;
+        btn.classList.add("loading");
+        btnText.textContent = "Calculating...";
+    });
+
+    window.addEventListener("pageshow", function (e) {
+        if (e.persisted) {
+            btn.disabled = false;
+            btn.classList.remove("loading");
+            btnText.textContent = "Recalculate what-if";
+        }
+    });
+})();
+</script>
+
+{% endblock %}

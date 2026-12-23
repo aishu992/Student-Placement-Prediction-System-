@@ -1,0 +1,14 @@
+{% for f in features %}
+  {% set lo, hi, is_int = limits[f] %}
+  <div class="col-md-4">
+    <label class="form-label">{{ labels[f] }} <small class="text-muted">({{ lo }}-{{ hi }})</small></label>
+    {% if f == 'extracurricular' %}
+      <select class="form-select" name="{{ f }}" required>
+        <option value="Yes" {{ 'selected' if p.get(f) in ('Yes', 1, '1') }}>Yes</option>
+        <option value="No" {{ 'selected' if p.get(f) in ('No', 0, '0') or not p.get(f) }}>No</option>
+      </select>
+    {% else %}
+      <input type="number" class="form-control" name="{{ f }}" min="{{ lo }}" max="{{ hi }}" step="{{ 1 if is_int else 0.01 }}" value="{{ p.get(f, '') }}" required>
+    {% endif %}
+  </div>
+{% endfor %}

@@ -1,0 +1,15 @@
+{
+  "cgpa": 7.445,
+  "ssc_percent": 75.1,
+  "hsc_percent": 72.5,
+  "ug_percent": 67.25,
+  "aptitude_score": 64.0,
+  "technical_score": 60.0,
+  "communication_score": 6.0,
+  "mock_interview_score": 61.0,
+  "internships": 1.0,
+  "certifications": 2.0,
+  "projects": 3.0,
+  "backlogs": 0.0,
+  "extracurricular": 0.0
+}

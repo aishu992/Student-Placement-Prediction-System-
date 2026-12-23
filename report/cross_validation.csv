@@ -1,0 +1,5 @@
+Model,CV mean F1,CV std F1,CV mean accuracy
+Logistic Regression,0.7864,0.0083,0.7412
+SVM,0.7737,0.0235,0.7244
+Random Forest,0.7589,0.0143,0.7037
+Decision Tree,0.6926,0.0257,0.6375
