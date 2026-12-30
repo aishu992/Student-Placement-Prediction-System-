@@ -1,5 +1,8 @@
+
 {% extends "base.html" %}
+
 {% block title %}Sign in · Pathway AI{% endblock %}
+
 {% block page_heading %}Welcome back{% endblock %}
 
 {% block content %}
@@ -28,7 +31,7 @@
     box-shadow: 0 24px 60px rgba(20,18,58,.16);
 }
 
-/* ---------- Left brand panel ---------- */
+/* Left brand panel */
 
 .lg .lg-brand {
     --mx: 70%;
@@ -51,11 +54,17 @@
     content: "";
     position: absolute;
     inset: 0;
-    background: radial-gradient(340px circle at var(--mx) var(--my), rgba(255,255,255,.14), transparent 60%);
+    background: radial-gradient(
+        340px circle at var(--mx) var(--my),
+        rgba(255,255,255,.14),
+        transparent 60%
+    );
     pointer-events: none;
 }
 
-.lg .lg-brand > * { position: relative; }
+.lg .lg-brand > * {
+    position: relative;
+}
 
 .lg .logo {
     display: inline-flex;
@@ -85,9 +94,20 @@
     color: #fff;
 }
 
-.lg .brand-copy p { margin: 0; color: #cbc7f5; line-height: 1.65; font-size: 16px; }
+.lg .brand-copy p {
+    margin: 0;
+    color: #cbc7f5;
+    line-height: 1.65;
+    font-size: 16px;
+}
 
-.lg .perks { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.lg .perks {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 12px;
+}
 
 .lg .perks li {
     display: flex;
@@ -101,14 +121,30 @@
     font-size: 15px;
     animation: bob 5s ease-in-out infinite;
 }
-.lg .perks li:nth-child(2) { animation-delay: -1.6s; }
-.lg .perks li:nth-child(3) { animation-delay: -3.2s; }
 
-@keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.lg .perks li:nth-child(2) {
+    animation-delay: -1.6s;
+}
 
-/* ---------- Right form panel ---------- */
+.lg .perks li:nth-child(3) {
+    animation-delay: -3.2s;
+}
 
-.lg .lg-form { padding: 46px 42px; }
+@keyframes bob {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-5px);
+    }
+}
+
+/* Right form panel */
+
+.lg .lg-form {
+    padding: 46px 42px;
+}
 
 .lg .page-kicker {
     display: inline-block;
@@ -130,9 +166,15 @@
     color: var(--g-ink);
 }
 
-.lg .page-subtitle { margin: 0 0 26px; color: var(--g-muted); line-height: 1.6; }
+.lg .page-subtitle {
+    margin: 0 0 26px;
+    color: var(--g-muted);
+    line-height: 1.6;
+}
 
-.lg .field { margin-bottom: 18px; }
+.lg .field {
+    margin-bottom: 18px;
+}
 
 .lg .field label {
     display: block;
@@ -142,7 +184,9 @@
     color: var(--g-text);
 }
 
-.lg .input-wrap { position: relative; }
+.lg .input-wrap {
+    position: relative;
+}
 
 .lg .input-wrap > i.lead {
     position: absolute;
@@ -155,10 +199,11 @@
     transition: color .2s;
 }
 
-.lg .input-wrap input {
+.lg .input-wrap input,
+.lg .input-wrap select {
     width: 100%;
     height: 54px;
-    padding: 0 50px 0 48px;
+    padding: 0 48px;
     border: 2px solid var(--g-track);
     border-radius: 16px;
     background: #faf9ff;
@@ -168,16 +213,22 @@
     transition: border-color .2s, background .2s, box-shadow .2s;
 }
 
-.lg .input-wrap input:hover { border-color: #d3cdf5; }
+.lg .input-wrap input:hover,
+.lg .input-wrap select:hover {
+    border-color: #d3cdf5;
+}
 
-.lg .input-wrap input:focus {
+.lg .input-wrap input:focus,
+.lg .input-wrap select:focus {
     outline: none;
     border-color: var(--g-violet);
     background: #fff;
     box-shadow: 0 0 0 4px rgba(106,76,255,.15);
 }
 
-.lg .input-wrap:focus-within > i.lead { color: var(--g-violet); }
+.lg .input-wrap:focus-within > i.lead {
+    color: var(--g-violet);
+}
 
 .lg .toggle-pw {
     position: absolute;
@@ -196,8 +247,16 @@
     place-items: center;
     transition: background .2s, color .2s;
 }
-.lg .toggle-pw:hover { background: #ece8ff; color: var(--g-violet); }
-.lg .toggle-pw:focus-visible { outline: 3px solid var(--g-pink); outline-offset: 1px; }
+
+.lg .toggle-pw:hover {
+    background: #ece8ff;
+    color: var(--g-violet);
+}
+
+.lg .toggle-pw:focus-visible {
+    outline: 3px solid var(--g-pink);
+    outline-offset: 1px;
+}
 
 .lg .caps-warn {
     display: none;
@@ -211,7 +270,10 @@
     font-size: 13px;
     font-weight: 600;
 }
-.lg .caps-warn.show { display: flex; }
+
+.lg .caps-warn.show {
+    display: flex;
+}
 
 .lg .submit {
     width: 100%;
@@ -230,9 +292,21 @@
     background: linear-gradient(120deg, var(--g-violet), var(--g-pink));
     transition: transform .2s, box-shadow .2s, opacity .2s;
 }
-.lg .submit:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(255,92,138,.35); }
-.lg .submit:focus-visible { outline: 3px solid var(--g-ink); outline-offset: 3px; }
-.lg .submit:disabled { opacity: .75; cursor: wait; }
+
+.lg .submit:hover:not(:disabled) {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 30px rgba(255,92,138,.35);
+}
+
+.lg .submit:focus-visible {
+    outline: 3px solid var(--g-ink);
+    outline-offset: 3px;
+}
+
+.lg .submit:disabled {
+    opacity: .75;
+    cursor: wait;
+}
 
 .lg .spinner {
     display: none;
@@ -243,10 +317,20 @@
     border-top-color: #fff;
     animation: spin .8s linear infinite;
 }
-.lg .submit.loading .spinner { display: inline-block; }
-.lg .submit.loading .arrow { display: none; }
 
-@keyframes spin { to { transform: rotate(360deg); } }
+.lg .submit.loading .spinner {
+    display: inline-block;
+}
+
+.lg .submit.loading .arrow {
+    display: none;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
 
 .lg .switch {
     margin: 22px 0 0;
@@ -257,93 +341,283 @@
     font-size: 15px;
 }
 
-.lg .switch a { font-weight: 700; color: var(--g-violet); text-decoration: none; }
-.lg .switch a:hover { text-decoration: underline; }
+.lg .switch a {
+    font-weight: 700;
+    color: var(--g-violet);
+    text-decoration: none;
+}
 
-/* ---------- Mobile ---------- */
+.lg .switch a:hover {
+    text-decoration: underline;
+}
+
+/* Mobile */
 
 @media (max-width: 860px) {
-    .lg .lg-shell { grid-template-columns: 1fr; border-radius: 24px; }
-    .lg .lg-brand { padding: 30px 24px; }
-    .lg .perks { display: none; }
-    .lg .lg-form { padding: 32px 22px; }
-    .lg .page-title { font-size: 30px; }
+
+    .lg .lg-shell {
+        grid-template-columns: 1fr;
+        border-radius: 24px;
+    }
+
+    .lg .lg-brand {
+        padding: 30px 24px;
+    }
+
+    .lg .perks {
+        display: none;
+    }
+
+    .lg .lg-form {
+        padding: 32px 22px;
+    }
+
+    .lg .page-title {
+        font-size: 30px;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .lg .perks li, .lg .spinner { animation: none; }
-    .lg .submit, .lg .input-wrap input { transition: none; }
+
+    .lg .perks li,
+    .lg .spinner {
+        animation: none;
+    }
+
+    .lg .submit,
+    .lg .input-wrap input,
+    .lg .input-wrap select {
+        transition: none;
+    }
 }
 </style>
 
 <div class="lg">
+
     <div class="lg-shell">
 
-        <!-- Brand panel -->
+        <!-- LEFT BRAND PANEL -->
+
         <div class="lg-brand" id="lgBrand">
-            <div class="logo"><i>P</i> Pathway AI</div>
+
+            <div class="logo">
+                <i>P</i>
+                Pathway AI
+            </div>
 
             <div class="brand-copy">
+
                 <h2>Pick up where you left off.</h2>
-                <p>Your readiness estimate, focus areas and learning plan are waiting for you.</p>
+
+                <p>
+                    Your readiness estimate, focus areas and learning plan
+                    are waiting for you.
+                </p>
+
             </div>
 
             <ul class="perks">
-                <li><i class="bi bi-activity"></i> See your readiness insights</li>
-                <li><i class="bi bi-signpost-split"></i> Follow your learning path</li>
-                <li><i class="bi bi-bar-chart-line"></i> Track your progress over time</li>
+
+                <li>
+                    <i class="bi bi-activity"></i>
+                    See your readiness insights
+                </li>
+
+                <li>
+                    <i class="bi bi-signpost-split"></i>
+                    Follow your learning path
+                </li>
+
+                <li>
+                    <i class="bi bi-bar-chart-line"></i>
+                    Track your progress over time
+                </li>
+
             </ul>
+
         </div>
 
-        <!-- Form panel -->
+
+        <!-- RIGHT LOGIN FORM -->
+
         <div class="lg-form">
-            <div class="page-kicker">YOUR JOURNEY CONTINUES</div>
-            <h1 class="page-title">Sign in</h1>
-            <p class="page-subtitle">Access your placement readiness and learning plan.</p>
+
+            <div class="page-kicker">
+                YOUR JOURNEY CONTINUES
+            </div>
+
+            <h1 class="page-title">
+                Sign in
+            </h1>
+
+            <p class="page-subtitle">
+                Access your placement readiness and learning plan.
+            </p>
 
             <form method="post" id="loginForm">
 
+                <!-- ROLE SELECTION -->
+
                 <div class="field">
-                    <label for="email">Email address</label>
+
+                    <label for="role">
+                        Select your role
+                    </label>
+
                     <div class="input-wrap">
+
+                        <i class="bi bi-person-badge lead"></i>
+
+                        <select
+                            id="role"
+                            name="role"
+                            required
+                        >
+
+                            <option value="" selected disabled>
+                                Choose Student or Coordinator
+                            </option>
+
+                            <option value="student">
+                                Student
+                            </option>
+
+                            <option value="coordinator">
+                                Coordinator
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+                <!-- EMAIL -->
+
+                <div class="field">
+
+                    <label for="email">
+                        Email address
+                    </label>
+
+                    <div class="input-wrap">
+
                         <i class="bi bi-envelope lead"></i>
-                        <input type="email" id="email" name="email" required
-                               autocomplete="email" placeholder="you@example.com" autofocus>
+
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            required
+                            autocomplete="email"
+                            placeholder="you@example.com"
+                            autofocus
+                        >
+
                     </div>
+
                 </div>
+
+
+                <!-- PASSWORD -->
 
                 <div class="field">
-                    <label for="password">Password</label>
+
+                    <label for="password">
+                        Password
+                    </label>
+
                     <div class="input-wrap">
+
                         <i class="bi bi-lock lead"></i>
-                        <input type="password" id="password" name="password" required
-                               autocomplete="current-password" placeholder="Enter your password">
-                        <button type="button" class="toggle-pw" id="togglePw"
-                                aria-label="Show password" aria-pressed="false">
-                            <i class="bi bi-eye" id="togglePwIcon"></i>
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            required
+                            autocomplete="current-password"
+                            placeholder="Enter your password"
+                        >
+
+                        <button
+                            type="button"
+                            class="toggle-pw"
+                            id="togglePw"
+                            aria-label="Show password"
+                            aria-pressed="false"
+                        >
+
+                            <i
+                                class="bi bi-eye"
+                                id="togglePwIcon"
+                            ></i>
+
                         </button>
+
                     </div>
-                    <div class="caps-warn" id="capsWarn" role="status">
-                        <i class="bi bi-exclamation-triangle"></i> Caps Lock is on
+
+                    <div
+                        class="caps-warn"
+                        id="capsWarn"
+                        role="status"
+                    >
+
+                        <i class="bi bi-exclamation-triangle"></i>
+                        Caps Lock is on
+
                     </div>
+
                 </div>
 
-                <button type="submit" class="submit" id="submitBtn">
-                    <span class="spinner" aria-hidden="true"></span>
-                    <span id="submitText">Sign in</span>
+
+                <!-- SIGN IN BUTTON -->
+
+                <button
+                    type="submit"
+                    class="submit"
+                    id="submitBtn"
+                >
+
+                    <span
+                        class="spinner"
+                        aria-hidden="true"
+                    ></span>
+
+                    <span id="submitText">
+                        Sign in
+                    </span>
+
                     <i class="bi bi-arrow-right arrow"></i>
+
                 </button>
 
             </form>
 
-            <p class="switch">New here? <a href="{{ url_for('register') }}">Create an account</a></p>
+
+            <!-- REGISTRATION LINK -->
+
+            <p class="switch">
+
+                New here?
+
+                <a href="{{ url_for('register') }}">
+                    Create an account
+                </a>
+
+            </p>
+
         </div>
 
     </div>
+
 </div>
+
 
 <script>
 (function () {
+
     var brand = document.getElementById("lgBrand");
     var form = document.getElementById("loginForm");
     var pw = document.getElementById("password");
@@ -353,47 +627,105 @@
     var btn = document.getElementById("submitBtn");
     var btnText = document.getElementById("submitText");
 
-    /* Soft spotlight that follows the cursor on the brand panel */
+
+    // Spotlight effect on the left panel
+
     brand.addEventListener("pointermove", function (e) {
+
         var r = brand.getBoundingClientRect();
-        brand.style.setProperty("--mx", (e.clientX - r.left) + "px");
-        brand.style.setProperty("--my", (e.clientY - r.top) + "px");
+
+        brand.style.setProperty(
+            "--mx",
+            (e.clientX - r.left) + "px"
+        );
+
+        brand.style.setProperty(
+            "--my",
+            (e.clientY - r.top) + "px"
+        );
+
     });
 
-    /* Show / hide password */
+
+    // Show or hide password
+
     toggle.addEventListener("click", function () {
+
         var show = pw.type === "password";
+
         pw.type = show ? "text" : "password";
-        icon.className = show ? "bi bi-eye-slash" : "bi bi-eye";
-        toggle.setAttribute("aria-pressed", show ? "true" : "false");
-        toggle.setAttribute("aria-label", show ? "Hide password" : "Show password");
+
+        icon.className = show
+            ? "bi bi-eye-slash"
+            : "bi bi-eye";
+
+        toggle.setAttribute(
+            "aria-pressed",
+            show ? "true" : "false"
+        );
+
+        toggle.setAttribute(
+            "aria-label",
+            show ? "Hide password" : "Show password"
+        );
+
         pw.focus();
+
     });
 
-    /* Caps Lock warning */
+
+    // Caps Lock warning
+
     function checkCaps(e) {
-        if (typeof e.getModifierState !== "function") { return; }
-        caps.classList.toggle("show", e.getModifierState("CapsLock"));
+
+        if (typeof e.getModifierState !== "function") {
+            return;
+        }
+
+        caps.classList.toggle(
+            "show",
+            e.getModifierState("CapsLock")
+        );
+
     }
+
     pw.addEventListener("keydown", checkCaps);
     pw.addEventListener("keyup", checkCaps);
-    pw.addEventListener("blur", function () { caps.classList.remove("show"); });
 
-    /* Loading state on submit (stops double clicks) */
+    pw.addEventListener("blur", function () {
+        caps.classList.remove("show");
+    });
+
+
+    // Loading state when form is submitted
+
     form.addEventListener("submit", function () {
+
         btn.disabled = true;
+
         btn.classList.add("loading");
+
         btnText.textContent = "Signing in...";
+
     });
 
-    /* Reset the button if the user comes back with the browser's Back button */
+
+    // Restore button when returning through browser history
+
     window.addEventListener("pageshow", function (e) {
+
         if (e.persisted) {
+
             btn.disabled = false;
+
             btn.classList.remove("loading");
+
             btnText.textContent = "Sign in";
+
         }
+
     });
+
 })();
 </script>
 

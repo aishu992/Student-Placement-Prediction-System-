@@ -54,8 +54,6 @@ app = Flask(__name__)
 app.register_blueprint(exam_bp)
 app.register_blueprint(compare_bp)
 
-# Set SECRET_KEY in your deployment environment.
-# The fallback is only for local development.
 app.secret_key = os.environ.get(
     "SECRET_KEY",
     "development-only-change-this-secret-key"
@@ -94,11 +92,34 @@ LIMITS = {
 
 
 # --------------------------------------------------
+# ROLE REDIRECTION
+# --------------------------------------------------
+
+def redirect_to_workspace():
+    """
+    Redirect the logged-in user to the correct workspace.
+    """
+
+    role = session.get("role")
+
+    if role == "student":
+        return redirect(url_for("profile"))
+
+    if role == "coordinator":
+        return redirect(url_for("dashboard"))
+
+    session.clear()
+
+    return redirect(url_for("login"))
+
+
+# --------------------------------------------------
 # LEARNING DATA
 # --------------------------------------------------
 
 @app.context_processor
 def inject_learning_data():
+
     return {
         "LEARNING_RESOURCES": LEARNING_RESOURCES,
         "ADVICE": ADVICE
@@ -118,9 +139,45 @@ def exam_result_to_compare():
     )
 
     if match and request.args.get("view") != "score":
+
         return redirect(
             f"/compare/{match.group(1)}"
         )
+
+
+# --------------------------------------------------
+# PROTECT EXAM AND COMPARISON BLUEPRINTS
+# --------------------------------------------------
+
+@app.before_request
+def protect_student_blueprints():
+    """
+    Exam and comparison pages belong to student accounts.
+    Coordinators and logged-out visitors cannot access them.
+    """
+
+    if request.blueprint not in ("exam", "compare"):
+        return None
+
+    if "user_id" not in session:
+
+        flash(
+            "Please log in as a student to access this page.",
+            "warning"
+        )
+
+        return redirect(url_for("login"))
+
+    if session.get("role") != "student":
+
+        flash(
+            "This page is available only to student accounts.",
+            "danger"
+        )
+
+        return redirect_to_workspace()
+
+    return None
 
 
 # --------------------------------------------------
@@ -150,7 +207,7 @@ def login_required(role=None):
                     "danger"
                 )
 
-                return redirect(url_for("home"))
+                return redirect_to_workspace()
 
             return f(*args, **kwargs)
 
@@ -284,6 +341,9 @@ def save_profile(uid, vals):
 @app.route("/")
 def home():
 
+    if "user_id" in session:
+        return redirect_to_workspace()
+
     return render_template("index.html")
 
 
@@ -317,7 +377,7 @@ def about():
 
 
 # --------------------------------------------------
-# LEARNING PAGE
+# LEARNING PAGE - STUDENTS ONLY
 # --------------------------------------------------
 
 @app.route("/learn/<feature>")
@@ -343,11 +403,14 @@ def learn(feature):
 
 
 # --------------------------------------------------
-# USER REGISTRATION
+# ACCOUNT REGISTRATION
 # --------------------------------------------------
 
 @app.route("/register", methods=["GET", "POST"])
 def register():
+
+    if "user_id" in session:
+        return redirect_to_workspace()
 
     if request.method == "POST":
 
@@ -363,15 +426,29 @@ def register():
             "password", ""
         )
 
-        # Public registration is always student.
-        # Coordinator accounts must be created
-        # through an authorized administrative process.
-        role = "student"
+        selected_role = request.form.get(
+            "role", ""
+        ).strip().lower()
 
-        # Validate user details.
+        # Both account types are accepted.
+        if selected_role not in ("student", "coordinator"):
+
+            flash(
+                "Please select Student or Coordinator.",
+                "danger"
+            )
+
+            return render_template(
+                "register.html",
+                selected_role=""
+            )
+
+        # Validate registration details.
         if (
             not name
+            or len(name) > 100
             or not email
+            or len(email) > 254
             or not re.fullmatch(
                 r"[^@\s]+@[^@\s]+\.[^@\s]+",
                 email
@@ -385,14 +462,14 @@ def register():
                 "danger"
             )
 
-            return render_template("register.html")
+            return render_template(
+                "register.html",
+                selected_role=selected_role
+            )
 
         con = get_con()
 
         try:
-
-            # Hash the password before database storage.
-            password_hash = generate_password_hash(password)
 
             con.execute(
                 """
@@ -403,8 +480,8 @@ def register():
                 (
                     name,
                     email,
-                    password_hash,
-                    role
+                    generate_password_hash(password),
+                    selected_role
                 )
             )
 
@@ -417,20 +494,122 @@ def register():
                 "danger"
             )
 
-            return render_template("register.html")
+            return render_template(
+                "register.html",
+                selected_role=selected_role
+            )
 
         finally:
-
             con.close()
 
         flash(
-            "Account created successfully. Please log in.",
+            f"{selected_role.title()} account created successfully. "
+            "Please log in.",
             "success"
         )
 
         return redirect(url_for("login"))
 
-    return render_template("register.html")
+    return render_template(
+        "register.html",
+        selected_role="student"
+    )
+
+
+# --------------------------------------------------
+# COORDINATOR CREATES ANOTHER COORDINATOR
+# --------------------------------------------------
+
+@app.route(
+    "/coordinator/create-account",
+    methods=["GET", "POST"]
+)
+@login_required("coordinator")
+def create_coordinator_account():
+
+    if request.method == "POST":
+
+        name = request.form.get(
+            "name", ""
+        ).strip()
+
+        email = request.form.get(
+            "email", ""
+        ).strip().lower()
+
+        password = request.form.get(
+            "password", ""
+        )
+
+        if (
+            not name
+            or len(name) > 100
+            or not email
+            or len(email) > 254
+            or not re.fullmatch(
+                r"[^@\s]+@[^@\s]+\.[^@\s]+",
+                email
+            )
+            or len(password) < 6
+        ):
+
+            flash(
+                "Enter a valid name, email and password "
+                "of at least 6 characters.",
+                "danger"
+            )
+
+            return render_template(
+                "register.html",
+                coordinator_creation=True
+            )
+
+        con = get_con()
+
+        try:
+
+            con.execute(
+                """
+                INSERT INTO users
+                (name, email, password_hash, role)
+                VALUES (?, ?, ?, ?)
+                """,
+                (
+                    name,
+                    email,
+                    generate_password_hash(password),
+                    "coordinator"
+                )
+            )
+
+            con.commit()
+
+        except sqlite3.IntegrityError:
+
+            flash(
+                "This email address is already registered.",
+                "danger"
+            )
+
+            return render_template(
+                "register.html",
+                coordinator_creation=True
+            )
+
+        finally:
+            con.close()
+
+        flash(
+            "Coordinator account created successfully.",
+            "success"
+        )
+
+        return redirect(url_for("dashboard"))
+
+    return render_template(
+        "register.html",
+        coordinator_creation=True
+    )
 
 
 # --------------------------------------------------
@@ -439,6 +618,9 @@ def register():
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
+
+    if "user_id" in session:
+        return redirect_to_workspace()
 
     if request.method == "POST":
 
@@ -449,6 +631,20 @@ def login():
         password = request.form.get(
             "password", ""
         )
+
+        selected_role = request.form.get(
+            "role", ""
+        ).strip().lower()
+
+        # Validate selected account type.
+        if selected_role not in ("student", "coordinator"):
+
+            flash(
+                "Please select Student or Coordinator.",
+                "danger"
+            )
+
+            return render_template("login.html")
 
         con = get_con()
 
@@ -467,7 +663,7 @@ def login():
 
             con.close()
 
-        # Verify entered password against stored hash.
+        # Verify email and password.
         if (
             user
             and check_password_hash(
@@ -476,6 +672,19 @@ def login():
             )
         ):
 
+            # The role selected at login must match
+            # the role stored in the database.
+            if user["role"] != selected_role:
+
+                flash(
+                    "The selected role does not match "
+                    "your registered account.",
+                    "danger"
+                )
+
+                return render_template("login.html")
+
+            # Start a fresh session.
             session.clear()
 
             session["user_id"] = user["id"]
@@ -487,15 +696,8 @@ def login():
                 "success"
             )
 
-            if user["role"] == "coordinator":
-
-                return redirect(
-                    url_for("dashboard")
-                )
-
-            return redirect(
-                url_for("profile")
-            )
+            # Redirect according to the stored role.
+            return redirect_to_workspace()
 
         flash(
             "Wrong email or password.",
@@ -539,7 +741,6 @@ def profile():
         if errors:
 
             for error in errors:
-
                 flash(error, "danger")
 
             return render_template(
@@ -579,7 +780,7 @@ def profile():
 
 
 # --------------------------------------------------
-# PLACEMENT PREDICTION
+# PLACEMENT PREDICTION - STUDENTS ONLY
 # --------------------------------------------------
 
 @app.route("/predict", methods=["GET", "POST"])
@@ -613,7 +814,6 @@ def predict():
         if errors:
 
             for error in errors:
-
                 flash(error, "danger")
 
         else:
@@ -661,7 +861,7 @@ def predict():
 
 
 # --------------------------------------------------
-# PREDICTION HISTORY
+# PREDICTION HISTORY - STUDENTS ONLY
 # --------------------------------------------------
 
 @app.route("/history")

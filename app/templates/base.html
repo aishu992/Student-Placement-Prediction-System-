@@ -1,5 +1,7 @@
+
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -18,7 +20,6 @@
   <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
   <link href="{{ url_for('static', filename='theme.css') }}" rel="stylesheet">
 
-  <!-- New look (kept after style.css and theme.css so it takes priority) -->
   <style>
     :root {
       --ink: #14123a;
@@ -66,9 +67,13 @@
       text-decoration: none;
       transition: top .2s;
     }
-    .skip-link:focus { top: 12px; color: #fff; }
 
-    /* ---------- Layout ---------- */
+    .skip-link:focus {
+      top: 12px;
+      color: #fff;
+    }
+
+    /* MAIN LAYOUT */
 
     body .app-frame {
       display: flex;
@@ -84,7 +89,7 @@
       background: var(--paper);
     }
 
-    /* ---------- Sidebar ---------- */
+    /* SIDEBAR */
 
     body .app-frame .sidebar {
       position: sticky;
@@ -105,6 +110,8 @@
         var(--ink);
     }
 
+    /* BRAND */
+
     .brand {
       display: flex;
       align-items: center;
@@ -113,7 +120,10 @@
       text-decoration: none;
       color: #fff;
     }
-    .brand:hover { color: #fff; }
+
+    .brand:hover {
+      color: #fff;
+    }
 
     .brand-mark {
       width: 46px;
@@ -136,7 +146,12 @@
       font-size: 19px;
       color: #fff;
     }
-    .brand-light { color: #b9b3ff; font-weight: 500; }
+
+    .brand-light {
+      color: #b9b3ff;
+      font-weight: 500;
+    }
+
     .brand-text small {
       margin-top: 4px;
       font-family: 'DM Sans', sans-serif;
@@ -152,7 +167,11 @@
       color: #9a96d0;
     }
 
-    .side-nav { display: flex; flex-direction: column; gap: 6px; }
+    .side-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
 
     .side-link {
       display: flex;
@@ -190,7 +209,12 @@
       background: linear-gradient(120deg, var(--violet), var(--pink));
       box-shadow: 0 10px 24px rgba(106,76,255,.4);
     }
-    .side-link.active i { background: rgba(255,255,255,.22); }
+
+    .side-link.active i {
+      background: rgba(255,255,255,.22);
+    }
+
+    /* SIDEBAR BOTTOM */
 
     .sidebar-bottom {
       margin-top: auto;
@@ -209,14 +233,37 @@
       background: rgba(255,255,255,.08);
       border: 1px solid rgba(255,255,255,.14);
     }
-    .sidebar-note > i { font-size: 20px; color: var(--amber); margin-top: 2px; }
-    .sidebar-note b { display: block; font-size: 14px; color: #fff; }
-    .sidebar-note span { display: block; font-size: 12.5px; color: #b6b1ea; line-height: 1.45; margin-top: 2px; }
 
-    .logout-link:hover { background: rgba(255,92,138,.2); color: #fff; }
-    .logout-link:hover i { background: rgba(255,92,138,.4); }
+    .sidebar-note > i {
+      font-size: 20px;
+      color: var(--amber);
+      margin-top: 2px;
+    }
 
-    /* ---------- Topbar ---------- */
+    .sidebar-note b {
+      display: block;
+      font-size: 14px;
+      color: #fff;
+    }
+
+    .sidebar-note span {
+      display: block;
+      font-size: 12.5px;
+      color: #b6b1ea;
+      line-height: 1.45;
+      margin-top: 2px;
+    }
+
+    .logout-link:hover {
+      background: rgba(255,92,138,.2);
+      color: #fff;
+    }
+
+    .logout-link:hover i {
+      background: rgba(255,92,138,.4);
+    }
+
+    /* TOPBAR */
 
     body .app-frame .topbar {
       position: sticky;
@@ -232,7 +279,10 @@
       border-bottom: 1px solid #e7e4f7;
       transition: box-shadow .25s;
     }
-    .topbar.scrolled { box-shadow: 0 8px 26px rgba(20,18,58,.1); }
+
+    .topbar.scrolled {
+      box-shadow: 0 8px 26px rgba(20,18,58,.1);
+    }
 
     .mobile-menu {
       display: none;
@@ -249,7 +299,10 @@
       flex-shrink: 0;
     }
 
-    .topbar-text { flex: 1; min-width: 0; }
+    .topbar-text {
+      flex: 1;
+      min-width: 0;
+    }
 
     .eyebrow {
       display: flex;
@@ -259,6 +312,7 @@
       font-weight: 700;
       color: var(--violet);
     }
+
     .eyebrow::before {
       content: "";
       width: 8px;
@@ -299,10 +353,22 @@
       background: linear-gradient(135deg, var(--violet), var(--pink));
     }
 
-    .user-meta { font-weight: 700; font-size: 14px; line-height: 1.2; color: var(--ink); }
-    .user-meta small { display: block; font-weight: 500; font-size: 12px; color: var(--muted); text-transform: capitalize; }
+    .user-meta {
+      font-weight: 700;
+      font-size: 14px;
+      line-height: 1.2;
+      color: var(--ink);
+    }
 
-    /* ---------- Content ---------- */
+    .user-meta small {
+      display: block;
+      font-weight: 500;
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: capitalize;
+    }
+
+    /* CONTENT */
 
     body .app-frame .content-area {
       width: 100%;
@@ -319,7 +385,7 @@
       font-size: 13px;
     }
 
-    /* ---------- Flash messages ---------- */
+    /* FLASH MESSAGES */
 
     .app-alert {
       display: flex;
@@ -335,12 +401,32 @@
       color: #4a34c9;
       box-shadow: 0 8px 22px rgba(20,18,58,.07);
     }
-    .app-alert.alert-success { background: #d8f7ee; color: #0b7d68; border-left-color: var(--teal); }
-    .app-alert.alert-danger  { background: #ffe1e8; color: #b3294f; border-left-color: var(--pink); }
-    .app-alert.alert-warning { background: #fff0cf; color: #946200; border-left-color: var(--amber); }
-    .app-alert.alert-info    { background: #e4eeff; color: #2f4a8a; border-left-color: #3d8bff; }
 
-    /* ---------- Shared pieces for pages that use the older class names ---------- */
+    .app-alert.alert-success {
+      background: #d8f7ee;
+      color: #0b7d68;
+      border-left-color: var(--teal);
+    }
+
+    .app-alert.alert-danger {
+      background: #ffe1e8;
+      color: #b3294f;
+      border-left-color: var(--pink);
+    }
+
+    .app-alert.alert-warning {
+      background: #fff0cf;
+      color: #946200;
+      border-left-color: var(--amber);
+    }
+
+    .app-alert.alert-info {
+      background: #e4eeff;
+      color: #2f4a8a;
+      border-left-color: #3d8bff;
+    }
+
+    /* SHARED COMPONENTS */
 
     .surface-card {
       background: #fff;
@@ -362,9 +448,24 @@
       margin-bottom: 12px;
     }
 
-    .page-title { font-weight: 800; letter-spacing: -.02em; color: var(--ink); }
-    .page-subtitle { color: var(--muted); line-height: 1.6; }
-    .section-heading { font-weight: 800; letter-spacing: -.01em; color: var(--ink); }
+    .page-title {
+      font-weight: 800;
+      letter-spacing: -.02em;
+      color: var(--ink);
+    }
+
+    .page-subtitle {
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .section-heading {
+      font-weight: 800;
+      letter-spacing: -.01em;
+      color: var(--ink);
+    }
+
+    /* BUTTONS */
 
     .btn-primary,
     .btn-primary:hover,
@@ -377,8 +478,15 @@
       padding: 12px 22px;
       color: #fff;
     }
-    .btn-primary { transition: transform .2s, box-shadow .2s; }
-    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(255,92,138,.35); }
+
+    .btn-primary {
+      transition: transform .2s, box-shadow .2s;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(255,92,138,.35);
+    }
 
     .btn-outline-primary {
       border: 2px solid var(--track);
@@ -388,7 +496,14 @@
       padding: 10px 20px;
       background: #fff;
     }
-    .btn-outline-primary:hover { background: #f6f4ff; border-color: var(--violet); color: var(--ink); }
+
+    .btn-outline-primary:hover {
+      background: #f6f4ff;
+      border-color: var(--violet);
+      color: var(--ink);
+    }
+
+    /* FORM ELEMENTS */
 
     .form-control, .form-select {
       border: 2px solid var(--track);
@@ -396,11 +511,14 @@
       background-color: #faf9ff;
       min-height: 50px;
     }
+
     .form-control:focus, .form-select:focus {
       border-color: var(--violet);
       background-color: #fff;
       box-shadow: 0 0 0 4px rgba(106,76,255,.15);
     }
+
+    /* STATUS */
 
     .status-pill {
       display: inline-flex;
@@ -413,8 +531,16 @@
       background: #fff0cf;
       color: #946200;
     }
-    .status-pill.ready { background: #d8f7ee; color: #0b7d68; }
-    .status-pill.risk  { background: #ffe1e8; color: #b3294f; }
+
+    .status-pill.ready {
+      background: #d8f7ee;
+      color: #0b7d68;
+    }
+
+    .status-pill.risk {
+      background: #ffe1e8;
+      color: #b3294f;
+    }
 
     .muted-note {
       padding: 16px 20px;
@@ -425,6 +551,8 @@
       line-height: 1.6;
     }
 
+    /* METRIC CARDS */
+
     .metric-card {
       display: flex;
       align-items: center;
@@ -434,6 +562,7 @@
       padding: 18px;
       box-shadow: 0 8px 26px rgba(20,18,58,.07);
     }
+
     .metric-icon {
       width: 48px;
       height: 48px;
@@ -446,14 +575,26 @@
       flex-shrink: 0;
     }
 
-    .table > :not(caption) > * > * { border-bottom-color: #efecfb; }
-    .table thead th { color: var(--muted); font-size: 13px; font-weight: 700; }
+    /* TABLES */
 
-    /* ---------- Mobile ---------- */
+    .table > :not(caption) > * > * {
+      border-bottom-color: #efecfb;
+    }
 
-    .scrim { display: none; }
+    .table thead th {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    /* MOBILE */
+
+    .scrim {
+      display: none;
+    }
 
     @media (max-width: 991.98px) {
+
       body .app-frame .sidebar {
         position: fixed;
         left: 0;
@@ -464,6 +605,7 @@
         transition: transform .3s cubic-bezier(.2,.8,.2,1);
         box-shadow: none;
       }
+
       body .app-frame .sidebar.show {
         transform: translateX(0);
         box-shadow: 0 0 60px rgba(0,0,0,.45);
@@ -480,22 +622,48 @@
         pointer-events: none;
         transition: opacity .3s;
       }
-      .scrim.show { opacity: 1; pointer-events: auto; }
 
-      .mobile-menu { display: grid; }
-      body .app-frame .topbar { padding: 12px 16px; }
-      body .app-frame .content-area { padding: 20px 14px; }
-      .topbar-title { font-size: 18px; }
+      .scrim.show {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .mobile-menu {
+        display: grid;
+      }
+
+      body .app-frame .topbar {
+        padding: 12px 16px;
+      }
+
+      body .app-frame .content-area {
+        padding: 20px 14px;
+      }
+
+      .topbar-title {
+        font-size: 18px;
+      }
     }
 
     @media (max-width: 560px) {
-      .user-meta { display: none; }
-      .user-chip { padding: 6px; }
+
+      .user-meta {
+        display: none;
+      }
+
+      .user-chip {
+        padding: 6px;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      * { transition: none !important; animation: none !important; }
+
+      * {
+        transition: none !important;
+        animation: none !important;
+      }
     }
+
   </style>
 </head>
 
@@ -506,9 +674,25 @@
 <div class="app-frame">
 
   <!-- SIDEBAR -->
+
   <aside class="sidebar" id="sidebar" aria-label="Main navigation">
 
-    <a class="brand" href="{{ url_for('home') }}">
+    <!-- BRAND -->
+
+    {% if session.get('role') == 'student' %}
+
+      <a class="brand" href="{{ url_for('profile') }}">
+
+    {% elif session.get('role') == 'coordinator' %}
+
+      <a class="brand" href="{{ url_for('dashboard') }}">
+
+    {% else %}
+
+      <a class="brand" href="{{ url_for('home') }}">
+
+    {% endif %}
+
       <span class="brand-mark">
         <i class="bi bi-mortarboard-fill"></i>
       </span>
@@ -518,100 +702,184 @@
         <span class="brand-light">Prediction</span>
         <small>Student success platform</small>
       </span>
+
     </a>
 
-    <div class="nav-caption">Your path</div>
+
+    <div class="nav-caption">
+
+      {% if session.get('role') == 'student' %}
+        STUDENT MENU
+
+      {% elif session.get('role') == 'coordinator' %}
+        COORDINATOR MENU
+
+      {% else %}
+        MAIN MENU
+      {% endif %}
+
+    </div>
+
+
+    <!-- STUDENT NAVIGATION -->
+
+    {% if session.get('role') == 'student' %}
 
     <nav class="side-nav">
 
-      <!-- OVERVIEW -->
+      <a class="side-link {{ 'active' if request.endpoint == 'profile' else '' }}"
+         href="{{ url_for('profile') }}"
+         aria-current="{{ 'page' if request.endpoint == 'profile' else 'false' }}">
+        <i class="bi bi-person-vcard"></i>
+        <span>My details</span>
+      </a>
+
+
+      <a class="side-link {{ 'active' if request.endpoint in ['predict', 'learn'] else '' }}"
+         href="{{ url_for('predict') }}"
+         aria-current="{{ 'page' if request.endpoint in ['predict', 'learn'] else 'false' }}">
+        <i class="bi bi-graph-up-arrow"></i>
+        <span>My readiness</span>
+      </a>
+
+
+      <a class="side-link {{ 'active' if request.endpoint == 'history' else '' }}"
+         href="{{ url_for('history') }}"
+         aria-current="{{ 'page' if request.endpoint == 'history' else 'false' }}">
+        <i class="bi bi-clock-history"></i>
+        <span>My history</span>
+      </a>
+
+
+      <a class="side-link {{ 'active' if request.blueprint in ['exam', 'compare'] else '' }}"
+         href="{{ url_for('exam.take_exam') }}"
+         aria-current="{{ 'page' if request.blueprint in ['exam', 'compare'] else 'false' }}">
+        <i class="bi bi-clipboard-check"></i>
+        <span>Take Assessment</span>
+      </a>
+
+
+      <a class="side-link {{ 'active' if request.endpoint == 'about' else '' }}"
+         href="{{ url_for('about') }}">
+        <i class="bi bi-info-circle"></i>
+        <span>About</span>
+      </a>
+
+    </nav>
+
+
+    <!-- COORDINATOR NAVIGATION -->
+
+    {% elif session.get('role') == 'coordinator' %}
+
+    <nav class="side-nav">
+
+      <a class="side-link {{ 'active' if request.endpoint == 'dashboard' else '' }}"
+         href="{{ url_for('dashboard') }}"
+         aria-current="{{ 'page' if request.endpoint == 'dashboard' else 'false' }}">
+        <i class="bi bi-people"></i>
+        <span>Student overview</span>
+      </a>
+
+
+      <a class="side-link {{ 'active' if request.endpoint in ['batch', 'batch_download'] else '' }}"
+         href="{{ url_for('batch') }}"
+         aria-current="{{ 'page' if request.endpoint in ['batch', 'batch_download'] else 'false' }}">
+        <i class="bi bi-file-earmark-arrow-up"></i>
+        <span>Batch analysis</span>
+      </a>
+
+
+      <a class="side-link {{ 'active' if request.endpoint == 'about' else '' }}"
+         href="{{ url_for('about') }}">
+        <i class="bi bi-info-circle"></i>
+        <span>About</span>
+      </a>
+
+    </nav>
+
+
+    <!-- PUBLIC NAVIGATION -->
+
+    {% else %}
+
+    <nav class="side-nav">
+
       <a class="side-link {{ 'active' if request.endpoint == 'home' else '' }}"
-         aria-current="{{ 'page' if request.endpoint == 'home' else 'false' }}"
          href="{{ url_for('home') }}">
         <i class="bi bi-grid-1x2"></i>
         <span>Overview</span>
       </a>
 
-      {% if session.role == 'student' %}
 
-      <!-- STUDENT DETAILS -->
-      <a class="side-link {{ 'active' if request.endpoint == 'profile' else '' }}"
-         aria-current="{{ 'page' if request.endpoint == 'profile' else 'false' }}"
-         href="{{ url_for('profile') }}">
-        <i class="bi bi-person-vcard"></i>
-        <span>My details</span>
+      <a class="side-link {{ 'active' if request.endpoint == 'about' else '' }}"
+         href="{{ url_for('about') }}">
+        <i class="bi bi-info-circle"></i>
+        <span>About</span>
       </a>
 
-      <!-- STUDENT READINESS -->
-      <a class="side-link {{ 'active' if request.endpoint in ['predict','learn'] else '' }}"
-         aria-current="{{ 'page' if request.endpoint in ['predict','learn'] else 'false' }}"
-         href="{{ url_for('predict') }}">
-        <i class="bi bi-graph-up-arrow"></i>
-        <span>My readiness</span>
+
+      <a class="side-link {{ 'active' if request.endpoint == 'login' else '' }}"
+         href="{{ url_for('login') }}">
+        <i class="bi bi-box-arrow-in-right"></i>
+        <span>Sign in</span>
       </a>
 
-      <!-- STUDENT HISTORY -->
-      <a class="side-link {{ 'active' if request.endpoint == 'history' else '' }}"
-         aria-current="{{ 'page' if request.endpoint == 'history' else 'false' }}"
-         href="{{ url_for('history') }}">
-        <i class="bi bi-clock-history"></i>
-        <span>My history</span>
+
+      <a class="side-link {{ 'active' if request.endpoint == 'register' else '' }}"
+         href="{{ url_for('register') }}">
+        <i class="bi bi-person-plus"></i>
+        <span>Create account</span>
       </a>
-
-      <!-- STUDENT ASSESSMENT -->
-      <a class="side-link {{ 'active' if request.endpoint in ['exam.take_exam', 'exam.exam_result'] else '' }}"
-         aria-current="{{ 'page' if request.endpoint in ['exam.take_exam', 'exam.exam_result'] else 'false' }}"
-         href="{{ url_for('exam.take_exam') }}">
-        <i class="bi bi-clipboard-check"></i>
-        <span>Take Assessment</span>
-      </a>
-
-      {% elif session.role == 'coordinator' %}
-
-      <!-- COORDINATOR DASHBOARD -->
-      <a class="side-link {{ 'active' if request.endpoint == 'dashboard' else '' }}"
-         aria-current="{{ 'page' if request.endpoint == 'dashboard' else 'false' }}"
-         href="{{ url_for('dashboard') }}">
-        <i class="bi bi-people"></i>
-        <span>Student overview</span>
-      </a>
-
-      <!-- BATCH ANALYSIS -->
-      <a class="side-link {{ 'active' if request.endpoint in ['batch','batch_download'] else '' }}"
-         aria-current="{{ 'page' if request.endpoint in ['batch','batch_download'] else 'false' }}"
-         href="{{ url_for('batch') }}">
-        <i class="bi bi-file-earmark-arrow-up"></i>
-        <span>Batch analysis</span>
-      </a>
-
-      {% endif %}
 
     </nav>
 
+    {% endif %}
+
+
     <!-- SIDEBAR BOTTOM -->
+
     <div class="sidebar-bottom">
 
       <div class="sidebar-note">
-        <i class="bi bi-flag"></i>
 
-        <div>
-          <b>Small steps matter</b>
-          <span>Build skills, track progress, get ready.</span>
-        </div>
+        {% if session.get('role') == 'coordinator' %}
+
+          <i class="bi bi-people"></i>
+
+          <div>
+            <b>Support student success</b>
+            <span>Monitor readiness and identify areas for improvement.</span>
+          </div>
+
+        {% elif session.get('role') == 'student' %}
+
+          <i class="bi bi-flag"></i>
+
+          <div>
+            <b>Small steps matter</b>
+            <span>Build skills, track progress, get ready.</span>
+          </div>
+
+        {% else %}
+
+          <i class="bi bi-lightbulb"></i>
+
+          <div>
+            <b>Plan your next step</b>
+            <span>Explore placement readiness and learning resources.</span>
+          </div>
+
+        {% endif %}
+
       </div>
 
-      {% if session.user_id %}
+
+      {% if session.get('user_id') %}
 
       <a class="side-link logout-link" href="{{ url_for('logout') }}">
         <i class="bi bi-box-arrow-left"></i>
         <span>Sign out</span>
-      </a>
-
-      {% else %}
-
-      <a class="side-link" href="{{ url_for('login') }}">
-        <i class="bi bi-box-arrow-in-right"></i>
-        <span>Sign in</span>
       </a>
 
       {% endif %}
@@ -620,27 +888,39 @@
 
   </aside>
 
+
+  <!-- MOBILE BACKGROUND -->
+
   <div class="scrim" id="scrim"></div>
 
+
   <!-- MAIN CONTENT -->
+
   <main class="main-panel" id="main">
 
+
     <!-- TOPBAR -->
+
     <header class="topbar" id="topbar">
 
-      <button class="mobile-menu" id="menuBtn" type="button"
-              aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
+      <button class="mobile-menu"
+              id="menuBtn"
+              type="button"
+              aria-label="Open menu"
+              aria-controls="sidebar"
+              aria-expanded="false">
         <i class="bi bi-list"></i>
       </button>
+
 
       <div class="topbar-text">
 
         <span class="eyebrow">
 
-          {% if session.role == 'coordinator' %}
+          {% if session.get('role') == 'coordinator' %}
             Coordinator workspace
 
-          {% elif session.role == 'student' %}
+          {% elif session.get('role') == 'student' %}
             Student workspace
 
           {% else %}
@@ -650,6 +930,7 @@
 
         </span>
 
+
         <div class="topbar-title">
           {% block page_heading %}
             Your next opportunity starts here
@@ -658,34 +939,42 @@
 
       </div>
 
+
       <!-- USER PROFILE -->
+
       <div class="user-chip">
 
         <span class="user-avatar">
-          {{ (session.name or 'G')[0]|upper }}
+          {{ (session.get('name') or 'G')[0]|upper }}
         </span>
 
         <span class="user-meta">
-          {{ session.name or 'Guest' }}
-          <small>{{ session.role or 'Visitor' }}</small>
+          {{ session.get('name') or 'Guest' }}
+          <small>{{ session.get('role') or 'Visitor' }}</small>
         </span>
 
       </div>
 
     </header>
 
+
     <!-- PAGE CONTENT -->
+
     <section class="content-area">
 
       {% with messages = get_flashed_messages(with_categories=true) %}
 
-        {% for cat,msg in messages %}
+        {% for cat, msg in messages %}
 
-          <div class="alert alert-{{ cat }} alert-dismissible fade show app-alert" role="alert">
+          <div class="alert alert-{{ cat }} alert-dismissible fade show app-alert"
+               role="alert">
 
             {{ msg }}
 
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Close"></button>
 
           </div>
 
@@ -693,11 +982,14 @@
 
       {% endwith %}
 
+
       {% block content %}{% endblock %}
 
     </section>
 
+
     <!-- FOOTER -->
+
     <div class="page-foot">
       A smarter way to prepare for your next opportunity
     </div>
@@ -706,54 +998,80 @@
 
 </div>
 
+
 <!-- BOOTSTRAP -->
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
-<!-- MOBILE SIDEBAR + TOPBAR SHADOW -->
+
+<!-- MOBILE SIDEBAR AND TOPBAR -->
+
 <script>
 (function () {
-  var sb = document.getElementById('sidebar');
-  var sc = document.getElementById('scrim');
-  var btn = document.getElementById('menuBtn');
-  var bar = document.getElementById('topbar');
 
-  function toggle(open) {
-    sb.classList.toggle('show', open);
-    sc.classList.toggle('show', open);
-    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    document.body.style.overflow = open ? 'hidden' : '';
-  }
+    var sb = document.getElementById('sidebar');
+    var sc = document.getElementById('scrim');
+    var btn = document.getElementById('menuBtn');
+    var bar = document.getElementById('topbar');
 
-  btn.addEventListener('click', function () {
-    toggle(!sb.classList.contains('show'));
-  });
+    function toggle(open) {
 
-  sc.addEventListener('click', function () { toggle(false); });
+        sb.classList.toggle('show', open);
+        sc.classList.toggle('show', open);
 
-  /* Close with the Escape key */
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && sb.classList.contains('show')) {
-      toggle(false);
-      btn.focus();
+        btn.setAttribute(
+            'aria-expanded',
+            open ? 'true' : 'false'
+        );
+
+        document.body.style.overflow = open ? 'hidden' : '';
+
     }
-  });
 
-  /* Close after choosing a page on mobile */
-  sb.querySelectorAll('a').forEach(function (a) {
-    a.addEventListener('click', function () { toggle(false); });
-  });
+    btn.addEventListener('click', function () {
+        toggle(!sb.classList.contains('show'));
+    });
 
-  /* Reset if the window is resized to desktop width */
-  window.addEventListener('resize', function () {
-    if (window.innerWidth > 991 && sb.classList.contains('show')) { toggle(false); }
-  });
+    sc.addEventListener('click', function () {
+        toggle(false);
+    });
 
-  /* Soft shadow under the top bar once the page scrolls */
-  function onScroll() { bar.classList.toggle('scrolled', window.scrollY > 4); }
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
+    document.addEventListener('keydown', function (e) {
+
+        if (e.key === 'Escape' && sb.classList.contains('show')) {
+            toggle(false);
+            btn.focus();
+        }
+
+    });
+
+    sb.querySelectorAll('a').forEach(function (a) {
+
+        a.addEventListener('click', function () {
+            toggle(false);
+        });
+
+    });
+
+    window.addEventListener('resize', function () {
+
+        if (window.innerWidth > 991 && sb.classList.contains('show')) {
+            toggle(false);
+        }
+
+    });
+
+    function onScroll() {
+        bar.classList.toggle('scrolled', window.scrollY > 4);
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    onScroll();
+
 })();
 </script>
+
 
 {% block scripts %}{% endblock %}
 
