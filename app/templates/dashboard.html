@@ -9,23 +9,29 @@ Placement readiness across your cohort
 
 {% block content %}
 
-{# ---------- Summary figures (based on the rows currently shown) ---------- #}
 {% set total = rows|length %}
 {% set ready = rows|selectattr('band', 'equalto', 'Ready')|list|length %}
 {% set improve = rows|selectattr('band', 'equalto', 'Needs Improvement')|list|length %}
 {% set risk = rows|selectattr('band', 'equalto', 'At-Risk')|list|length %}
-{% set chance_sum = namespace(value=0) %}
+{% set not_assessed = rows|selectattr('band', 'equalto', 'Not Assessed')|list|length %}
+
+{% set chance_sum = namespace(value=0, count=0) %}
 {% set focus = [] %}
 
 {% for r in rows %}
-    {% set chance_sum.value = chance_sum.value + r.probability|float(0) %}
-    {% set g = (r.gaps or '').split(',')[0]|trim %}
-    {% if g %}
-        {% set _ = focus.append({'key': g}) %}
+    {% if r.probability is not none %}
+        {% set chance_sum.value = chance_sum.value + r.probability|float(0) %}
+        {% set chance_sum.count = chance_sum.count + 1 %}
+
+        {% set g = (r.gaps or '').split(',')[0]|trim %}
+
+        {% if g %}
+            {% set _ = focus.append({'key': g}) %}
+        {% endif %}
     {% endif %}
 {% endfor %}
 
-{% set average = (chance_sum.value / total)|round|int if total else 0 %}
+{% set average = (chance_sum.value / chance_sum.count)|round|int if chance_sum.count else 0 %}
 
 <style>
 .so {
@@ -36,6 +42,7 @@ Placement readiness across your cohort
     --ready: #0f9f6e;
     --improve: #d97706;
     --risk: #dc3545;
+    --unassessed: #64748b;
     color: var(--ink);
 }
 
@@ -88,7 +95,6 @@ Placement readiness across your cohort
     background: #eef2ff;
 }
 
-/* Hero action buttons */
 .so .hero-actions {
     display: flex;
     flex-wrap: wrap;
@@ -333,6 +339,10 @@ Placement readiness across your cohort
     --accent: var(--risk);
 }
 
+.so .is-unassessed {
+    --accent: var(--unassessed);
+}
+
 .so .empty {
     text-align: center;
     color: var(--muted);
@@ -365,7 +375,6 @@ Placement readiness across your cohort
 
 <div class="so">
 
-    <!-- Coordinator dashboard heading and action buttons -->
     <header class="hero">
 
         <div>
@@ -395,17 +404,22 @@ Placement readiness across your cohort
 
     </header>
 
-    <!-- Summary statistics -->
     <section class="stats">
 
         <div class="stat">
-            <span>Students shown</span>
+            <span>Total students</span>
             <strong>{{ total }}</strong>
         </div>
 
         <div class="stat">
-            <span>Average chance</span>
-            <strong>{{ average }}%</strong>
+            <span>Average chance (assessed)</span>
+            <strong>
+                {% if chance_sum.count %}
+                    {{ average }}%
+                {% else %}
+                    —
+                {% endif %}
+            </strong>
         </div>
 
         <div class="stat is-ready">
@@ -423,9 +437,13 @@ Placement readiness across your cohort
             <strong>{{ risk }}</strong>
         </div>
 
+        <div class="stat is-unassessed">
+            <span>Not Assessed</span>
+            <strong>{{ not_assessed }}</strong>
+        </div>
+
     </section>
 
-    <!-- Common student focus areas -->
     {% if focus %}
 
     <section class="panel">
@@ -449,11 +467,11 @@ Placement readiness across your cohort
 
                 <div class="focus-top">
                     {{ labels.get(item.key, item.key) }}
-                    <em>{{ item.n }} of {{ total }}</em>
+                    <em>{{ item.n }} of {{ chance_sum.count }}</em>
                 </div>
 
                 <div class="bar">
-                    <i data-width="{{ (item.n / total * 100)|round }}"></i>
+                    <i data-width="{{ (item.n / chance_sum.count * 100)|round }}"></i>
                 </div>
 
             </div>
@@ -466,7 +484,6 @@ Placement readiness across your cohort
 
     {% endif %}
 
-    <!-- Student assessment table -->
     <section class="panel">
 
         <div class="toolbar">
@@ -489,7 +506,8 @@ Placement readiness across your cohort
                         ('', 'All'),
                         ('Ready', 'Ready'),
                         ('Needs Improvement', 'Needs Improvement'),
-                        ('At-Risk', 'At-Risk')
+                        ('At-Risk', 'At-Risk'),
+                        ('Not Assessed', 'Not Assessed')
                     ] %}
 
                     <label>
@@ -532,7 +550,18 @@ Placement readiness across your cohort
 
                     {% for r in rows %}
 
-                    {% set tone = 'is-ready' if r.band == 'Ready' else ('is-risk' if r.band == 'At-Risk' else 'is-improve') %}
+                    {% set has_assessment = r.probability is not none %}
+
+                    {% if not has_assessment %}
+                        {% set tone = 'is-unassessed' %}
+                    {% elif r.band == 'Ready' %}
+                        {% set tone = 'is-ready' %}
+                    {% elif r.band == 'At-Risk' %}
+                        {% set tone = 'is-risk' %}
+                    {% else %}
+                        {% set tone = 'is-improve' %}
+                    {% endif %}
+
                     {% set g = (r.gaps or '').split(',')[0]|trim %}
 
                     <tr class="student-row">
@@ -556,6 +585,8 @@ Placement readiness across your cohort
 
                         <td>
 
+                            {% if has_assessment %}
+
                             <div class="chance {{ tone }}">
 
                                 <b>{{ r.probability }}%</b>
@@ -566,6 +597,12 @@ Placement readiness across your cohort
 
                             </div>
 
+                            {% else %}
+
+                            <span>—</span>
+
+                            {% endif %}
+
                         </td>
 
                         <td>
@@ -575,11 +612,15 @@ Placement readiness across your cohort
                         </td>
 
                         <td>
-                            {{ labels.get(g, g) if g else '—' }}
+                            {% if has_assessment %}
+                                {{ labels.get(g, g) if g else '—' }}
+                            {% else %}
+                                —
+                            {% endif %}
                         </td>
 
                         <td class="text-nowrap">
-                            {{ r.created_at }}
+                            {{ r.created_at if r.created_at else 'Not assessed yet' }}
                         </td>
 
                     </tr>
@@ -588,7 +629,7 @@ Placement readiness across your cohort
 
                     <tr>
                         <td colspan="5" class="empty">
-                            No student assessments found yet.
+                            No registered students found.
                         </td>
                     </tr>
 

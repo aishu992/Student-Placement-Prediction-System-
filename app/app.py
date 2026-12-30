@@ -1,4 +1,3 @@
-
 """Student Placement Prediction System - Flask Application."""
 
 import csv
@@ -901,7 +900,7 @@ def history():
 @login_required("coordinator")
 def dashboard():
 
-    band = request.args.get("band", "")
+    band = request.args.get("band", "").strip()
 
     con = get_con()
 
@@ -910,25 +909,34 @@ def dashboard():
         rows = con.execute(
             """
             SELECT
+                u.id AS student_id,
                 u.name,
                 u.email,
                 p.probability,
-                p.band,
+
+                CASE
+                    WHEN p.id IS NULL THEN 'Not Assessed'
+                    ELSE p.band
+                END AS band,
+
                 p.gaps,
                 p.created_at
 
             FROM users u
 
-            JOIN predictions p
+            LEFT JOIN predictions p
             ON p.id = (
-                SELECT MAX(id)
-                FROM predictions
-                WHERE user_id = u.id
+                SELECT MAX(p2.id)
+                FROM predictions p2
+                WHERE p2.user_id = u.id
             )
 
-            WHERE u.role='student'
+            WHERE u.role = 'student'
 
-            ORDER BY p.probability ASC
+            ORDER BY
+                CASE WHEN p.id IS NULL THEN 1 ELSE 0 END,
+                p.probability ASC,
+                u.name COLLATE NOCASE ASC
             """
         ).fetchall()
 
@@ -936,17 +944,24 @@ def dashboard():
 
         con.close()
 
-    if band in (
+    allowed_bands = (
         "Ready",
         "Needs Improvement",
-        "At-Risk"
-    ):
+        "At-Risk",
+        "Not Assessed"
+    )
+
+    if band in allowed_bands:
 
         rows = [
             row
             for row in rows
             if row["band"] == band
         ]
+
+    elif band:
+
+        band = ""
 
     return render_template(
         "dashboard.html",
