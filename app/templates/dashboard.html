@@ -9,17 +9,24 @@ Placement readiness across your cohort
 
 {% block content %}
 
+{# ---------- Summary figures ---------- #}
+
 {% set total = rows|length %}
-{% set ready = rows|selectattr('band', 'equalto', 'Ready')|list|length %}
-{% set improve = rows|selectattr('band', 'equalto', 'Needs Improvement')|list|length %}
-{% set risk = rows|selectattr('band', 'equalto', 'At-Risk')|list|length %}
-{% set not_assessed = rows|selectattr('band', 'equalto', 'Not Assessed')|list|length %}
+
+{% set ready = rows|selectattr('prediction_band', 'equalto', 'Ready')|list|length %}
+{% set improve = rows|selectattr('prediction_band', 'equalto', 'Needs Improvement')|list|length %}
+{% set risk = rows|selectattr('prediction_band', 'equalto', 'At-Risk')|list|length %}
+
+{% set assessed = rows|selectattr('assessment_status', 'equalto', 'Assessed')|list|length %}
+{% set not_assessed = rows|selectattr('assessment_status', 'equalto', 'Not Assessed')|list|length %}
 
 {% set chance_sum = namespace(value=0, count=0) %}
 {% set focus = [] %}
 
 {% for r in rows %}
+
     {% if r.probability is not none %}
+
         {% set chance_sum.value = chance_sum.value + r.probability|float(0) %}
         {% set chance_sum.count = chance_sum.count + 1 %}
 
@@ -28,12 +35,16 @@ Placement readiness across your cohort
         {% if g %}
             {% set _ = focus.append({'key': g}) %}
         {% endif %}
+
     {% endif %}
+
 {% endfor %}
 
 {% set average = (chance_sum.value / chance_sum.count)|round|int if chance_sum.count else 0 %}
 
+
 <style>
+
 .so {
     --ink: #17203a;
     --muted: #667089;
@@ -350,6 +361,7 @@ Placement readiness across your cohort
 }
 
 @media (max-width: 600px) {
+
     .so .hero {
         padding: 24px;
     }
@@ -370,22 +382,33 @@ Placement readiness across your cohort
     .so .search {
         min-width: 100%;
     }
+
 }
+
 </style>
 
+
 <div class="so">
+
+    <!-- Coordinator dashboard heading and action buttons -->
 
     <header class="hero">
 
         <div>
-            <div class="kicker">COORDINATOR WORKSPACE</div>
 
-            <h1>Student overview</h1>
+            <div class="kicker">
+                COORDINATOR WORKSPACE
+            </div>
+
+            <h1>
+                Student overview
+            </h1>
 
             <p>
-                Review each student's latest assessment and identify
-                common areas where additional support may help.
+                Review each student's placement prediction and
+                examination completion status.
             </p>
+
         </div>
 
         <div class="hero-actions">
@@ -396,53 +419,95 @@ Placement readiness across your cohort
 
             <a class="cta cta-secondary"
                href="{{ url_for('create_coordinator_account') }}">
+
                 <i class="bi bi-person-plus"></i>
                 Create Coordinator
+
             </a>
 
         </div>
 
     </header>
 
+
+    <!-- Summary statistics -->
+
     <section class="stats">
 
         <div class="stat">
-            <span>Total students</span>
+
+            <span>Students shown</span>
+
             <strong>{{ total }}</strong>
+
         </div>
 
+
         <div class="stat">
-            <span>Average chance (assessed)</span>
+
+            <span>Average placement chance</span>
+
             <strong>
+
                 {% if chance_sum.count %}
                     {{ average }}%
                 {% else %}
                     —
                 {% endif %}
+
             </strong>
+
         </div>
+
 
         <div class="stat is-ready">
-            <span>Ready</span>
+
+            <span>Prediction: Ready</span>
+
             <strong>{{ ready }}</strong>
+
         </div>
+
 
         <div class="stat is-improve">
-            <span>Needs Improvement</span>
+
+            <span>Prediction: Needs Improvement</span>
+
             <strong>{{ improve }}</strong>
+
         </div>
+
 
         <div class="stat is-risk">
-            <span>At-Risk</span>
+
+            <span>Prediction: At-Risk</span>
+
             <strong>{{ risk }}</strong>
+
         </div>
 
+
+        <div class="stat is-ready">
+
+            <span>Assessment Completed</span>
+
+            <strong>{{ assessed }}</strong>
+
+        </div>
+
+
         <div class="stat is-unassessed">
+
             <span>Not Assessed</span>
+
             <strong>{{ not_assessed }}</strong>
+
         </div>
 
     </section>
+
+
+    <!-- Common placement prediction focus areas -->
 
     {% if focus %}
 
@@ -455,10 +520,12 @@ Placement readiness across your cohort
             {% set counts = [] %}
 
             {% for key, items in focus|groupby('key') %}
+
                 {% set _ = counts.append({
                     'key': key,
                     'n': items|length
                 }) %}
+
             {% endfor %}
 
             {% for item in (counts|sort(attribute='n', reverse=true))[:4] %}
@@ -466,12 +533,19 @@ Placement readiness across your cohort
             <div>
 
                 <div class="focus-top">
+
                     {{ labels.get(item.key, item.key) }}
-                    <em>{{ item.n }} of {{ chance_sum.count }}</em>
+
+                    <em>
+                        {{ item.n }} of {{ chance_sum.count }}
+                    </em>
+
                 </div>
 
                 <div class="bar">
+
                     <i data-width="{{ (item.n / chance_sum.count * 100)|round }}"></i>
+
                 </div>
 
             </div>
@@ -484,11 +558,16 @@ Placement readiness across your cohort
 
     {% endif %}
 
+
+    <!-- Student table -->
+
     <section class="panel">
 
         <div class="toolbar">
 
-            <h2>Latest student assessments</h2>
+            <h2>
+                Student placement and examination overview
+            </h2>
 
             <div class="tools">
 
@@ -500,14 +579,18 @@ Placement readiness across your cohort
                     aria-label="Search students"
                 >
 
+
+                <!-- Filters -->
+
                 <form method="get" class="segments">
 
                     {% for value, text in [
                         ('', 'All'),
-                        ('Ready', 'Ready'),
-                        ('Needs Improvement', 'Needs Improvement'),
-                        ('At-Risk', 'At-Risk'),
-                        ('Not Assessed', 'Not Assessed')
+                        ('Assessed', 'Assessed'),
+                        ('Not Assessed', 'Not Assessed'),
+                        ('Ready', 'Prediction: Ready'),
+                        ('Needs Improvement', 'Prediction: Needs Improvement'),
+                        ('At-Risk', 'Prediction: At-Risk')
                     ] %}
 
                     <label>
@@ -532,113 +615,211 @@ Placement readiness across your cohort
 
         </div>
 
+
         <div class="table-responsive">
 
             <table>
 
                 <thead>
+
                     <tr>
+
                         <th>Student</th>
-                        <th>Chance</th>
-                        <th>Readiness</th>
-                        <th>Top focus area</th>
-                        <th>Last assessed</th>
+
+                        <th>Placement Chance</th>
+
+                        <th>Prediction Category</th>
+
+                        <th>Top Focus Area</th>
+
+                        <th>Examination Status</th>
+
+                        <th>Last Exam Submission</th>
+
                     </tr>
+
                 </thead>
+
 
                 <tbody>
 
                     {% for r in rows %}
 
-                    {% set has_assessment = r.probability is not none %}
-
-                    {% if not has_assessment %}
-                        {% set tone = 'is-unassessed' %}
-                    {% elif r.band == 'Ready' %}
-                        {% set tone = 'is-ready' %}
-                    {% elif r.band == 'At-Risk' %}
-                        {% set tone = 'is-risk' %}
-                    {% else %}
-                        {% set tone = 'is-improve' %}
-                    {% endif %}
-
                     {% set g = (r.gaps or '').split(',')[0]|trim %}
 
+
+                    {% if r.prediction_band == 'Ready' %}
+
+                        {% set prediction_tone = 'is-ready' %}
+
+                    {% elif r.prediction_band == 'At-Risk' %}
+
+                        {% set prediction_tone = 'is-risk' %}
+
+                    {% elif r.prediction_band == 'Needs Improvement' %}
+
+                        {% set prediction_tone = 'is-improve' %}
+
+                    {% else %}
+
+                        {% set prediction_tone = 'is-unassessed' %}
+
+                    {% endif %}
+
+
+                    {% if r.assessment_status == 'Assessed' %}
+
+                        {% set assessment_tone = 'is-ready' %}
+
+                    {% else %}
+
+                        {% set assessment_tone = 'is-unassessed' %}
+
+                    {% endif %}
+
+
                     <tr class="student-row">
+
+
+                        <!-- Student name and email -->
 
                         <td>
 
                             <div class="who">
 
                                 <div class="avatar">
+
                                     {{ (r.name or '?')[0]|upper }}
+
                                 </div>
 
                                 <div>
+
                                     <b>{{ r.name }}</b>
+
                                     <small>{{ r.email }}</small>
+
                                 </div>
 
                             </div>
 
                         </td>
 
+
+                        <!-- Placement prediction probability -->
+
                         <td>
 
-                            {% if has_assessment %}
+                            {% if r.probability is not none %}
 
-                            <div class="chance {{ tone }}">
+                            <div class="chance {{ prediction_tone }}">
 
                                 <b>{{ r.probability }}%</b>
 
                                 <div class="bar">
+
                                     <i data-width="{{ r.probability }}"></i>
+
                                 </div>
 
                             </div>
 
                             {% else %}
 
-                            <span>—</span>
-
-                            {% endif %}
-
-                        </td>
-
-                        <td>
-                            <span class="pill {{ tone }}">
-                                {{ r.band }}
-                            </span>
-                        </td>
-
-                        <td>
-                            {% if has_assessment %}
-                                {{ labels.get(g, g) if g else '—' }}
-                            {% else %}
                                 —
+
                             {% endif %}
+
                         </td>
+
+
+                        <!-- Placement prediction category -->
+
+                        <td>
+
+                            {% if r.prediction_band %}
+
+                                <span class="pill {{ prediction_tone }}">
+
+                                    {{ r.prediction_band }}
+
+                                </span>
+
+                            {% else %}
+
+                                <span>Prediction not available</span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- Top focus area -->
+
+                        <td>
+
+                            {% if r.probability is not none %}
+
+                                {{ labels.get(g, g) if g else '—' }}
+
+                            {% else %}
+
+                                —
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- Actual examination completion status -->
+
+                        <td>
+
+                            <span class="pill {{ assessment_tone }}">
+
+                                {{ r.assessment_status }}
+
+                            </span>
+
+                        </td>
+
+
+                        <!-- Examination submission date -->
 
                         <td class="text-nowrap">
-                            {{ r.created_at if r.created_at else 'Not assessed yet' }}
+
+                            {{ r.exam_submitted_at if r.exam_submitted_at else 'Not assessed yet' }}
+
                         </td>
+
 
                     </tr>
 
                     {% else %}
 
                     <tr>
-                        <td colspan="5" class="empty">
-                            No registered students found.
+
+                        <td colspan="6" class="empty">
+
+                            No students found for this filter.
+
                         </td>
+
                     </tr>
 
                     {% endfor %}
 
+
+                    <!-- Client-side search message -->
+
                     <tr id="noMatch" hidden>
-                        <td colspan="5" class="empty">
+
+                        <td colspan="6" class="empty">
+
                             No students match your search.
+
                         </td>
+
                     </tr>
 
                 </tbody>
@@ -651,8 +832,11 @@ Placement readiness across your cohort
 
 </div>
 
+
 <script>
+
 // Set progress bar widths
+
 document.querySelectorAll('.so [data-width]').forEach(function (bar) {
 
     let width = parseFloat(bar.dataset.width) || 0;
@@ -663,7 +847,9 @@ document.querySelectorAll('.so [data-width]').forEach(function (bar) {
 
 });
 
+
 // Search students by name or email
+
 document.getElementById('studentSearch').addEventListener('input', function () {
 
     const q = this.value.trim().toLowerCase();
@@ -691,6 +877,7 @@ document.getElementById('studentSearch').addEventListener('input', function () {
         !rows.length || visible > 0;
 
 });
+
 </script>
 
 {% endblock %}

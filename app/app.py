@@ -1,3 +1,4 @@
+
 """Student Placement Prediction System - Flask Application."""
 
 import csv
@@ -21,6 +22,7 @@ from werkzeug.security import (
     check_password_hash,
     generate_password_hash
 )
+
 
 # --------------------------------------------------
 # PROJECT IMPORTS
@@ -429,7 +431,6 @@ def register():
             "role", ""
         ).strip().lower()
 
-        # Both account types are accepted.
         if selected_role not in ("student", "coordinator"):
 
             flash(
@@ -442,7 +443,6 @@ def register():
                 selected_role=""
             )
 
-        # Validate registration details.
         if (
             not name
             or len(name) > 100
@@ -635,7 +635,6 @@ def login():
             "role", ""
         ).strip().lower()
 
-        # Validate selected account type.
         if selected_role not in ("student", "coordinator"):
 
             flash(
@@ -662,7 +661,6 @@ def login():
 
             con.close()
 
-        # Verify email and password.
         if (
             user
             and check_password_hash(
@@ -671,8 +669,6 @@ def login():
             )
         ):
 
-            # The role selected at login must match
-            # the role stored in the database.
             if user["role"] != selected_role:
 
                 flash(
@@ -683,7 +679,6 @@ def login():
 
                 return render_template("login.html")
 
-            # Start a fresh session.
             session.clear()
 
             session["user_id"] = user["id"]
@@ -695,7 +690,6 @@ def login():
                 "success"
             )
 
-            # Redirect according to the stored role.
             return redirect_to_workspace()
 
         flash(
@@ -807,7 +801,6 @@ def predict():
 
     if request.method == "POST":
 
-        # What-if prediction. Does not overwrite profile.
         vals, errors = validate(request.form)
 
         if errors:
@@ -823,7 +816,7 @@ def predict():
 
     else:
 
-        # Save normal prediction to history.
+        # Save normal placement prediction to history.
         con = get_con()
 
         try:
@@ -912,15 +905,20 @@ def dashboard():
                 u.id AS student_id,
                 u.name,
                 u.email,
+
                 p.probability,
+                p.band AS prediction_band,
+                p.gaps,
+                p.created_at AS prediction_created_at,
+
+                e.id AS exam_attempt_id,
+                e.final_score AS exam_score,
+                e.submitted_at AS exam_submitted_at,
 
                 CASE
-                    WHEN p.id IS NULL THEN 'Not Assessed'
-                    ELSE p.band
-                END AS band,
-
-                p.gaps,
-                p.created_at
+                    WHEN e.id IS NULL THEN 'Not Assessed'
+                    ELSE 'Assessed'
+                END AS assessment_status
 
             FROM users u
 
@@ -931,12 +929,21 @@ def dashboard():
                 WHERE p2.user_id = u.id
             )
 
+            LEFT JOIN exam_attempts e
+            ON e.id = (
+                SELECT MAX(e2.id)
+                FROM exam_attempts e2
+                WHERE e2.user_id = u.id
+                AND e2.status IN ('submitted', 'evaluated')
+            )
+
             WHERE u.role = 'student'
 
             ORDER BY
-                CASE WHEN p.id IS NULL THEN 1 ELSE 0 END,
+                CASE WHEN e.id IS NULL THEN 0 ELSE 1 END,
                 p.probability ASC,
                 u.name COLLATE NOCASE ASC
+
             """
         ).fetchall()
 
@@ -944,19 +951,31 @@ def dashboard():
 
         con.close()
 
-    allowed_bands = (
-        "Ready",
-        "Needs Improvement",
-        "At-Risk",
-        "Not Assessed"
-    )
+    # Filter by completed examination status or prediction category.
 
-    if band in allowed_bands:
+    if band == "Not Assessed":
 
         rows = [
-            row
-            for row in rows
-            if row["band"] == band
+            row for row in rows
+            if row["assessment_status"] == "Not Assessed"
+        ]
+
+    elif band == "Assessed":
+
+        rows = [
+            row for row in rows
+            if row["assessment_status"] == "Assessed"
+        ]
+
+    elif band in (
+        "Ready",
+        "Needs Improvement",
+        "At-Risk"
+    ):
+
+        rows = [
+            row for row in rows
+            if row["prediction_band"] == band
         ]
 
     elif band:
